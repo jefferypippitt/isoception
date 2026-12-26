@@ -1,81 +1,78 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { LogoMark } from "@/components/layout/logo"
 import { cn } from "@/lib/utils"
+import stillDark from "./still-dark.webp"
+import stillLight from "./still-light.webp"
+
+/** The short side of the box, in logos. The stills were taken at this value, so take them again if it changes. */
+const FRAME = 0.95
 
 /**
- * The logo in liquid chrome, leaning toward the pointer. Its box is `frame`
- * logos across. The flat logo shows only when the chrome one can't.
+ * The logo in liquid chrome, leaning toward the pointer. A still of its first
+ * frame comes with the page, and stays where the live one can't run.
  */
-export function ChromeLogo({
-  frame = 1.6,
-  className,
-}: {
-  frame?: number
-  className?: string
-}) {
+export function ChromeLogo({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [shown, setShown] = useState<"none" | "chrome" | "flat">("none")
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const canvas = canvasRef.current
     const container = containerRef.current
-    if (!canvas || !container) return
+    if (!canvas || !container || !("gpu" in navigator)) return
 
     let gone = false
     let dispose = () => {}
     // loaded here, so no other page downloads the renderer
     import("./renderer")
-      .then(async ({ createRenderer }) => {
+      .then(({ createRenderer }) => {
         if (gone) return
-        const renderer = createRenderer({ canvas, container, frame })
+        const renderer = createRenderer({
+          canvas,
+          container,
+          frame: FRAME,
+          onFirstFrame: () => setReady(true),
+        })
         dispose = renderer.dispose
-        await renderer.ready
-        if (!gone) setShown("chrome")
+        return renderer.ready
       })
       .catch((error: unknown) => {
-        if (gone) return
-        console.warn(
-          "The chrome logo could not start, so the flat one shows.",
-          error
-        )
-        setShown("flat")
+        if (!gone) console.warn("The live chrome logo could not start.", error)
       })
     return () => {
       gone = true
       dispose()
     }
-  }, [frame])
+  }, [])
 
   return (
     <div
       ref={containerRef}
       aria-hidden
       className={cn(
-        "@container-size relative size-full overflow-hidden bg-background",
+        "relative h-34 w-28 overflow-hidden bg-background",
         className
       )}
     >
-      {/* the same size as the drawn one, which fills 960 of the mask's 1024 px */}
-      <div
-        className="absolute inset-0 m-auto w-fit"
-        style={{ height: `${93.75 / frame}cqmin` }}
-      >
-        <LogoMark
-          className={cn(
-            "h-full w-auto text-foreground",
-            shown !== "flat" && "invisible"
-          )}
-        />
-      </div>
+      <Image
+        src={stillLight}
+        alt=""
+        loading="eager"
+        unoptimized
+        className="absolute inset-0 size-full dark:hidden"
+      />
+      <Image
+        src={stillDark}
+        alt=""
+        loading="eager"
+        unoptimized
+        className="absolute inset-0 hidden size-full dark:block"
+      />
       <canvas
         ref={canvasRef}
-        className={cn(
-          "absolute inset-0 size-full",
-          shown !== "chrome" && "invisible"
-        )}
+        className={cn("absolute inset-0 size-full", !ready && "invisible")}
       />
     </div>
   )

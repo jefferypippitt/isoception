@@ -18,9 +18,16 @@ export interface RendererOptions {
   readonly container: HTMLElement
   /** The short side of the canvas, in logos. */
   readonly frame: number
+  /** Called once, when the canvas has something on it. */
+  readonly onFirstFrame: () => void
 }
 
-export function createRenderer({ canvas, container, frame }: RendererOptions) {
+export function createRenderer({
+  canvas,
+  container,
+  frame,
+  onFirstFrame,
+}: RendererOptions) {
   let disposed = false
   let failed = false
   let gpu: Gpu | undefined
@@ -155,6 +162,7 @@ export function createRenderer({ canvas, container, frame }: RendererOptions) {
 
     const time = clock(nextGpu)
     let previous = time.time
+    let drawn = false
     const start = () =>
       frameLoop(nextGpu, (currentFrame) => {
         if (disposed) return
@@ -177,6 +185,10 @@ export function createRenderer({ canvas, container, frame }: RendererOptions) {
             page,
             time: elapsed,
           })
+          if (!drawn) {
+            drawn = true
+            onFirstFrame()
+          }
         } catch (error) {
           fail(error)
         }

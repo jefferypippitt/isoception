@@ -1,5 +1,5 @@
 // The Isoception cube, rasterized once into the 1024² mask that the rest of the
-// pipeline inflates. Its segments come from MARK in components/layout/logo.tsx,
+// pipeline inflates. Its segments come from public/brand/logo-mark-black.svg,
 // moved so the cube is centered. It is HEIGHT units tall and fills 960 px.
 
 const MASK_SIZE = 1024.0;
