@@ -6,9 +6,11 @@ import { Gauge } from "@/components/isoception/illustrations/gauge";
 import { Keepsake } from "@/components/isoception/illustrations/keepsake";
 import { Quarters } from "@/components/isoception/illustrations/quarters";
 import { Storefront } from "@/components/isoception/illustrations/storefront";
+import { GameBoyAdvanceSp } from "@/components/isoception/figures/game-boy-advance-sp";
 import { Iphone18Pro } from "@/components/isoception/figures/iphone-18-pro";
 import { IphoneDuo } from "@/components/isoception/figures/iphone-duo";
 import { Wooting80hePlus } from "@/components/isoception/figures/wooting-80he-plus";
+import GameBoyAdvanceSpNotes from "@/content/figures/game-boy-advance-sp.mdx";
 import Iphone18ProNotes from "@/content/figures/iphone-18-pro.mdx";
 import IphoneDuoNotes from "@/content/figures/iphone-duo.mdx";
 import Wooting80hePlusNotes from "@/content/figures/wooting-80he-plus.mdx";
@@ -19,6 +21,7 @@ import KeepsakeNotes from "@/content/illustrations/keepsake.mdx";
 import QuartersNotes from "@/content/illustrations/quarters.mdx";
 import StorefrontNotes from "@/content/illustrations/storefront.mdx";
 import type { Fact } from "@/components/isoception/lib/define-figure";
+import gameBoyAdvanceSp from "@/components/isoception/lib/figures/game-boy-advance-sp.fold";
 import iphone18Pro from "@/components/isoception/lib/figures/iphone-18-pro.figure";
 import iphoneDuo from "@/components/isoception/lib/figures/iphone-duo.fold";
 import wooting80hePlus from "@/components/isoception/lib/figures/wooting-80he-plus.figure";
@@ -51,6 +54,13 @@ export const ITEMS: Record<SectionId, Record<string, Item>> = {
       plain: true,
       install: "iphone-duo",
       facts: iphoneDuo.facts,
+    },
+    "game-boy-advance-sp": {
+      Art: GameBoyAdvanceSp,
+      Notes: GameBoyAdvanceSpNotes,
+      plain: true,
+      install: "game-boy-advance-sp",
+      facts: gameBoyAdvanceSp.facts,
     },
     "wooting-80he-plus": {
       Art: Wooting80hePlus,
@@ -86,4 +96,8 @@ export const sourceName = (url: string) =>
         ? "Wooting’s specs"
         : url.includes("github.com/WootingKb")
           ? "Wooting’s CAD files"
-          : "Apple’s drawing";
+          : url.includes("nintendo.com")
+            ? "Nintendo’s specs"
+            : url.includes("wikimedia.org") || url.includes("gametrog.com")
+              ? "A photo"
+              : "Apple’s drawing";

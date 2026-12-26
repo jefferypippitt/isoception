@@ -38,11 +38,13 @@ Read the example closest to it first: `examples/flip-phone.fold.ts` (a screen th
 | …`end`, `edge` | marks on the right end at `[u, w]`, and on the free edge at `[v, w]` |
 | …`raised` | what stands out: cameras, a dial. `at` and `size` along the face, `from` and `to` mm out from it. Write them from the bottom up |
 | `screen` | one screen over both halves: its border, its corners, and how far the bend reaches |
-| `hinge` | for a bending screen: `gap` or `path`, `spine` (its back) and `caps` (its ends, on the border). For a lid: `pivot`, `gap` and `barrel` |
+| `hinge` | for a bending screen: `gap` or `path`, `spine` (its back) and `caps` (its ends, on the border). For a lid: `pivot` (the middle of the round bar), `gap` and `barrel` |
 | `rest` | degrees open in the first picture, and with reduced motion. About 100 looks natural |
 | `limit` | how far the real one opens, up to 180 |
 | `steps` | the loop: where to, how long it takes, how long it stays, in ms |
 | `measure` | which fact each overall size has to agree with. The script checks them all |
+
+**A round hinge is several pieces, and each belongs to one half.** Find a close photo of it open, and read them off from left to right. In `barrel`, the ones under `still` stand up from the base and never move. The ones under `turning` are joined to the lid by an arm, and turn with it. The lid itself starts past the bar, so its `from` is more than the pivot plus the radius.
 
 A mark is a `rect`, a `dot` or a `path`. `color` fills it, `outline: true` draws it as a line, and `rim` puts a line around a filled one. Use `hole` for openings and `dark` for small lenses: they get an edge of their own in dark mode.
 
@@ -63,7 +65,7 @@ It goes on the hinge itself: `caps`, `spine` and `barrel` take it by themselves.
 node <skill>/scripts/fold.ts components/isoception/lib/figures/acme-fold.fold.ts --preview <temp folder>/acme-fold.html
 ```
 
-Fix every error and warning, then look at each pose in light and dark, and watch the loop at the end of the page twice. Check it against `references/check.md`. Run it again without `--preview` to write the component to `figures/`, and `fold.ts` and `fold-figure.ts` to `lib/`. It needs React and no packages.
+Fix every error and warning, then look at each pose in light and dark, and watch the loop at the end of the page twice. Watch the hinge the second time: nothing may jump in front of something else or flicker, and each piece has to stay with its half. Check it against `references/check.md`. Run it again without `--preview` to write the component to `figures/`, and `fold.ts` and `fold-figure.ts` to `lib/`. It needs React and no packages.
 
 ```tsx
 <AcmeFold className="w-full max-w-3xl" />

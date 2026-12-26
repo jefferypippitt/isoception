@@ -12,7 +12,11 @@ import { HomeScreen } from "@/components/skills/home-screen";
 import { typeClass } from "@/lib/type-scale";
 import { cn } from "@/lib/utils";
 
-// a big drawing, so it only loads once its card is picked
+// these only load once their card is picked
+const IphoneDuo = dynamic(
+  () => import("@/components/isoception/figures/iphone-duo").then((mod) => mod.IphoneDuo),
+  { ssr: false }
+);
 const Keyboard = dynamic(
   () => import("@/components/skills/keyboard").then((mod) => mod.Keyboard),
   { ssr: false }
@@ -30,6 +34,10 @@ const COMMANDS = [
   {
     command: "animate",
     does: "A weather widget on its screen.",
+  },
+  {
+    command: "fold",
+    does: "A phone that opens and shuts.",
   },
   {
     command: "edit",
@@ -58,11 +66,14 @@ export function Commands() {
   // turning it over waits until it is back together
   const [closing, setClosing] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
+  // it moves for as long as it is there, so it goes once it has faded out
+  const [duo, setDuo] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
 
   const exploded = command === "exploded",
     turned = command === "animate" || command === "edit",
     touched = command === "touch" || command === "audio",
+    folded = command === "fold",
     illustrated = command === "illustrate";
   const fade = cn(
     "transition-[opacity,visibility] duration-300 motion-reduce:transition-none",
@@ -73,6 +84,7 @@ export function Commands() {
     setClosing(open && next !== "exploded");
     setCommand(next);
     if (next === "touch" || next === "audio") setKeyboard(true);
+    if (next === "fold") setDuo(true);
     setOpen(next === "exploded");
     // beside the commands it is already in view
     if (matchMedia("(min-width: 64rem)").matches) return;
@@ -85,7 +97,7 @@ export function Commands() {
       <Grid
         role="group"
         aria-label="Try a command"
-        className="grid-cols-3 lg:grid-cols-1 lg:border-b"
+        className="grid-cols-6 lg:grid-cols-1 lg:border-b"
       >
         {COMMANDS.map(({ command: name, does }) => (
           <button
@@ -96,7 +108,7 @@ export function Commands() {
             className={cn(
               cellClass,
               typeClass("body"),
-              "flex cursor-pointer flex-col gap-0.5 text-left transition-colors duration-80 outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset aria-pressed:bg-active justify-center max-lg:last:col-span-3 max-sm:items-center max-sm:px-1 max-sm:py-3 sm:py-3 lg:py-1.5"
+              "flex cursor-pointer flex-col gap-0.5 text-left transition-colors duration-80 outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset aria-pressed:bg-active justify-center max-lg:col-span-2 max-lg:nth-last-[-n+2]:col-span-3 max-sm:items-center max-sm:px-1 max-sm:py-3 sm:py-3 lg:py-[clamp(3px,3svh-18.6px,6px)]"
             )}
           >
             <span className="font-mono text-foreground">
@@ -136,12 +148,12 @@ export function Commands() {
             }}
             // together, it has nothing to name
             part={exploded ? undefined : null}
-            aria-hidden={turned || touched || illustrated}
+            aria-hidden={turned || touched || folded || illustrated}
             // Every callout shows once there is room. On a phone, tapping a part names it.
             className={cn(
               "w-full sm:[&_.iso-label]:hidden max-sm:[&_.iso-words]:hidden",
               fade,
-              (turned || touched || illustrated) && "invisible opacity-0"
+              (turned || touched || folded || illustrated) && "invisible opacity-0"
             )}
           />
           {/* the same phone at the same size, so its outline lands on the other one's */}
@@ -167,6 +179,17 @@ export function Commands() {
           )}
         >
           {keyboard && <Keyboard audio={command === "audio"} className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.557))]" />}
+        </div>
+        <div
+          aria-hidden={!folded}
+          onTransitionEnd={() => !folded && setDuo(false)}
+          className={cn(
+            "pointer-events-none absolute inset-0 flex items-center justify-center p-4",
+            fade,
+            !folded && "invisible opacity-0"
+          )}
+        >
+          {duo && <IphoneDuo className="w-full max-w-[min(42.5rem,calc((100cqh-1.5rem)*1.224))]" />}
         </div>
         <div
           role="img"

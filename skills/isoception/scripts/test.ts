@@ -127,8 +127,12 @@ ok(!/class=/.test(svgOf(flip, 90)) && /path\{vector-effect:non-scaling-stroke\}/
 ok(/fill="var\(--_hole\)" stroke="var\(--_pit\)"/.test(svgOf(flip, 180)), 'a hole has an edge in the dark');
 ok(wrong(to(flip, { still: { ...flip.still, inside: [{ type: 'rect', at: [0, 3], size: [8, 60], color: 'accent' }] } }), /patch of accent on the screen/), 'a stripe of accent on the screen');
 ok(wrong(to(flip, { still: { ...flip.still, edge: [{ type: 'dot', at: [80, 3], r: 1 }] } }), /runs off its face/), 'a mark off its face');
-ok(wrong(to(lid, { hinge: { ...lid.hinge, pivot: [30, 13.6] } }), /goes .* mm into the other half/), 'a lid that goes into the base');
+ok(wrong(to(lid, { hinge: { ...lid.hinge, pivot: [30, 13.6], barrel: undefined } }), /goes .* mm into the other half/), 'a lid that goes into the base');
 ok(/from "\.\.\/lib\/fold-figure"/.test(componentOf('acme', { lib: '../lib', from: '../lib/figures/acme.fold' })) && shared('foldFigure', true).includes('from "./fold"') && !/: Fold\b|as const|type Fold/.test(shared('foldFigure', false).replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')), 'a component that folds finds what it needs');
+// nothing pops from behind to in front: a lid and its hinge swap places only when the face between them is edge on
+const layers = (f: Fold, a: number) => [...svgOf(f, a).matchAll(/data-part="(still|turning|hinge)"/g)].map((m) => m[1]).join();
+for (let a = 1; a <= lid.limit!; a++) if (Math.abs(a - 135) > 1) ok(layers(lid, a) === layers(lid, a - 1), `the lid and its hinge swap places at ${a} degrees`);
+ok(wrong(to(lid, { turning: { ...lid.turning, from: 4 } }), /starts inside the hinge/) && wrong(to(lid, { hinge: { ...lid.hinge, barrel: { r: 2.6, still: [[34, 60]], turning: [[50, 80]] } } }), /run into each other/), 'a hinge that can not be built');
 // one folder in a project: what a page imports, and beside it what that is made from
 const { home, outOf, toLib } = await import('./home.ts'), at = 'components/isoception';
 ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && outOf(`${at}/lib/figures/acme.fold.ts`) === `${at}/figures/acme.tsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');

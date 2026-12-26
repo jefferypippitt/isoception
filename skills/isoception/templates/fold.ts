@@ -61,8 +61,8 @@ export type Fold = {
     spine?: { half: number; reach: number; inset: number };
     /** The hinge as you see it on the border, at each end: half its width, and from where to where from the end. */
     caps?: { half: number; from: number; to: number };
-    /** A round hinge, for a lid: its radius, and the places along the hinge where there is one. */
-    barrel?: { r: number; spans: P2[] };
+    /** A round hinge, for a lid: its radius, and where along the hinge its pieces are. The ones on the `still` half stand up from it. The ones on the `turning` half are joined to the lid, and turn with it. */
+    barrel?: { r: number; still?: P2[]; turning?: P2[] };
   };
   /** How far open it is in the first picture, and with reduced motion. */
   rest: number;
@@ -85,7 +85,7 @@ const COS = Math.sqrt(3) / 2, LINE = "var(--_edge)";
 const n2 = (n: number) => +n.toFixed(2);
 const line = (points: P2[], close = "Z") => "M" + points.map(([x, y]) => `${n2(x)} ${n2(y)}`).join("L") + close;
 /** Whether something facing this way can be seen. */
-const towards = ([y, z]: P2) => y + z > 0.02;
+const towards = ([y, z]: P2) => y + z > 1e-4;
 const back = ([y, z]: P2): P2 => [-y, -z];
 const pair = (r: number | P2 = 0): P2 => (typeof r === "number" ? [r, r] : r);
 
@@ -278,9 +278,40 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
     ]);
   }
 
-  /** The hinge from outside: the back of it, or a round one. */
+  /** A round hinge, piece by piece from the far end. Each is one solid shape: a round bar, with a foot on the base or an arm to the lid. */
+  function barrel(lower: Pose, upper: Pose) {
+    const { barrel: bar, pivot, gap = 0.3 } = f.hinge;
+    if (!bar || !pivot) return;
+    const { still, turning } = f, round = Array.from({ length: 32 }, (_, i): P2 => [Math.cos((i * Math.PI) / 16), Math.sin((i * Math.PI) / 16)]);
+    const start = turning.from ?? 0, arm = Math.min(bar.r, turning.thick * 0.6);
+    const pieces = [
+      ...(bar.still ?? []).map((span) => ({ span, lid: false, joint: [[pivot[0] - bar.r, still.thick], [pivot[0] + bar.r, still.thick]].map(([u, w]) => lower.at(u, 0, w)) })),
+      ...(bar.turning ?? []).map((span) => ({ span, lid: true, joint: [turning.thick, turning.thick - arm].map((w) => upper.at(start, 0, w)) })),
+    ].sort((a, b) => a.span[0] - b.span[0]);
+    const lid = still.thick + gap + turning.thick - pivot[1], [, y0, z0] = upper.at(pivot[0], 0, lid);
+    const tint = (normal: P3) => `color-mix(in srgb,var(--_accent) 45%,${shade(normal)})`;
+    return el("g", { "data-part": "hinge" }, pieces.flatMap(({ span: [from, to], lid: arms, joint }) => {
+      const side = hull([...round.map(([c, s]): P2 => [y0 + bar.r * c, z0 + bar.r * s]), ...joint.map(([, y, z]): P2 => [y, z])]);
+      const at = (v: number, points: P2[]) => points.map(([y, z]) => flat([v, y, z]));
+      const [far, near] = [at(from, side), at(to, side)];
+      return [
+        ...side.map(([y, z], i) => {
+          const j = (i + 1) % side.length, [dy, dz] = [side[j][0] - y, side[j][1] - z], size = Math.hypot(dy, dz);
+          if (size < 1e-6 || dz - dy < 1e-6) return;
+          const fill = tint([0, dz / size, -dy / size]);
+          return path(line([far[i], far[j], near[j], near[i]]), { fill, stroke: fill, strokeWidth: 0.8 });
+        }),
+        path(line(near), { fill: tint([1, 0, 0]), stroke: "var(--_accent)" }),
+        path(line(at(to, round.map(([c, s]): P2 => [y0 + bar.r * 0.7 * c, z0 + bar.r * 0.7 * s]))), { fill: "var(--_accent)" }),
+        path(line(hull([...far, ...near])), { stroke: "var(--_accent)" }),
+        ...(arms ? [path(line([from, to].map((v) => flat(upper.at(start, v, turning.thick))), ""), { stroke: LINE })] : []), // the edge of the lid, where an arm meets it
+      ];
+    }));
+  }
+
+  /** The back of the hinge, on a screen that bends. */
   function hinge(open: number, move: Move) {
-    const { spine, barrel, pivot } = f.hinge, parts: Shape[] = [];
+    const { spine, pivot } = f.hinge, parts: Shape[] = [];
     const bar = (ends: P2[][]) => parts.push(
       path(line(hull(ends.flat())), { fill: "color-mix(in srgb,var(--_accent) 45%,var(--_front))", stroke: "var(--_accent)" }),
       path(line(ends[1]), { fill: "var(--_accent)", stroke: "var(--_accent)" }));
@@ -291,7 +322,6 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
       const shape = rounded([-spine.half, start - spine.reach], [2 * spine.half, top - start + spine.reach], 0.9, 5);
       bar([spine.inset, L - spine.inset].map((v) => shape.map(([x, z]) => { const [p, q] = [x - tx, z - tz]; return flat(move([v, p * cos + q * sin + of[0], -p * sin + q * cos + of[1]])); })));
     }
-    if (barrel && pivot) for (const span of barrel.spans) bar(span.map((v) => Array.from({ length: 24 }, (_, i) => flat(move([v, pivot[0] + barrel.r * Math.cos((i * Math.PI) / 12), pivot[1] + barrel.r * Math.sin((i * Math.PI) / 12)])))));
     return parts.length ? el("g", { "data-part": "hinge" }, parts) : undefined;
   }
 
@@ -299,14 +329,18 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
   return (angle: number, turn = 0): Shape[] => {
     const open = Math.min(Math.max(angle, 0), f.limit ?? 180), shut = open < 1, roll = rolled(f, shut ? turn : 0);
     const [lower, upper] = [roll.pose(LYING), roll.pose(turningAt(f, open))];
-    const still = half(f.still, lower, "still"), turning = half(f.turning, upper, "turning"), pin = hinge(open, roll.move);
+    const still = half(f.still, lower, "still"), turning = half(f.turning, upper, "turning"), pin = f.hinge.pivot ? barrel(lower, upper) : hinge(open, roll.move);
     const joint = f.screen && !shut ? bend(upper, open) : undefined;
     let order: (Shape | undefined)[];
-    if (shut) {
+    if (f.hinge.pivot) {
+      // The lid is always beyond the hinge, and both are always above the base. So which is nearer changes only when the
+      // face between them is seen edge on, and nothing pops from behind to in front
+      const above = towards(upper.u) ? [pin, turning] : [turning, pin];
+      order = towards(lower.w) ? [still, ...above] : [...above, still];
+    } else if (shut) {
       const halves = towards(back(lower.w)) ? [turning, still] : [still, turning];
       order = towards(back(lower.u)) ? [...halves, pin] : [pin, ...halves];
-    } else if (f.hinge.pivot) order = open > 90 ? [turning, still, pin] : [still, pin, turning];
-    else order = [pin, ...(open > 90 ? [turning, still, joint] : towards(upper.w) ? [still, turning, joint] : [still, joint, turning])];
+    } else order = [pin, ...(open > 90 ? [turning, still, joint] : towards(upper.w) ? [still, turning, joint] : [still, joint, turning])];
     return order.filter((s): s is Shape => !!s);
   };
 }

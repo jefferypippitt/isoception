@@ -20,6 +20,11 @@ export const FIGURES: Entry[] = [
     blurb: "It opens flat, folds shut and turns over, with its hinges picked out.",
   },
   {
+    slug: "game-boy-advance-sp",
+    title: "Game Boy Advance SP",
+    blurb: "It opens and shuts on its round hinge, buttons and all.",
+  },
+  {
     slug: "wooting-80he-plus",
     title: "Wooting 80HE+",
     blurb: "Run the pointer over the keys, and turn the knob to change the lights.",

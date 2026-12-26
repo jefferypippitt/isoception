@@ -7,6 +7,7 @@ Most second passes come from something here. Go through it with the maker's draw
 3. **The accent is on the part itself.** If it is about the hinge, the hinge has the colour, as it looks on the real thing. Never a stripe or a patch across a screen or an empty face.
 4. **Screens are plain,** in light and in dark. Look for faint bands and lines on them in dark.
 5. **It says what they asked for.** Words only if they chose them.
-6. **If it moves, nothing stalls.** Watch the loop twice. It rests where it means something, and never half way.
+6. **If it moves, nothing stalls or flickers.** Watch the loop twice. It rests where it means something, and never half way. No part jumps in front of another from one moment to the next.
+7. **The moving parts work like the real ones.** Compare a close photo of the hinge with yours: how many pieces, which half each belongs to, and what joins them.
 
 Tell the user what you left out and what you estimated. If they gave you a drawing, name anything on it that isn't in yours.

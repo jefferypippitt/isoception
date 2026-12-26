@@ -55,11 +55,42 @@
       ]
     },
     {
+      "name": "game-boy-advance-sp",
+      "type": "registry:component",
+      "title": "Game Boy Advance SP",
+      "description": "An isometric Game Boy Advance SP that opens and shuts, drawn to scale.",
+      "files": [
+        {
+          "path": "components/isoception/figures/game-boy-advance-sp.tsx",
+          "type": "registry:component",
+          "target": "@components/isoception/figures/game-boy-advance-sp.tsx"
+        },
+        {
+          "path": "components/isoception/lib/figures/game-boy-advance-sp.fold.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/figures/game-boy-advance-sp.fold.ts"
+        },
+        {
+          "path": "components/isoception/lib/fold.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/fold.ts"
+        },
+        {
+          "path": "components/isoception/lib/fold-figure.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/fold-figure.ts"
+        }
+      ]
+    },
+    {
       "name": "wooting-80he-plus",
       "type": "registry:component",
       "title": "Wooting 80HE+",
       "description": "The Wooting 80HE+ keyboard drawn to scale. Its keys go down under the pointer, and its knob turns the lights up and down.",
-      "dependencies": ["@ui-sdk/core", "@ui-sdk/react"],
+      "dependencies": [
+        "@ui-sdk/core",
+        "@ui-sdk/react"
+      ],
       "files": [
         {
           "path": "components/isoception/figures/wooting-80he-plus.tsx",

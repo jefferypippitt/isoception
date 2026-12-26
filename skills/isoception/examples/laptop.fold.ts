@@ -29,7 +29,7 @@ export default defineFold({
     outside: [{ type: 'rect', at: [START + 4, 4], size: [D - START - 8, W - 8], r: [2, R - 4], color: 'line', outline: true }],
   },
   // the lid starts in front of the hinge, so the hinge shows on both sides of it
-  hinge: { pivot: [PIN, H + PIN - 0.4], gap: GAP, barrel: { r: PIN - 0.4, spans: [[34, 82], [W - 82, W - 34]] } },
+  hinge: { pivot: [PIN, H + PIN - 0.4], gap: GAP, barrel: { r: PIN - 0.4, still: [[34, 46], [70, 82], [W - 82, W - 70], [W - 46, W - 34]], turning: [[46.5, 69.5], [W - 69.5, W - 46.5]] } },
   rest: 108,
   limit: 130,
   steps: [{ open: 0, move: 2000, rest: 1600 }, { open: 108, move: 2000, rest: 3000 }],

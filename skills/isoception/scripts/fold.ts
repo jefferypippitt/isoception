@@ -36,7 +36,14 @@ export function check(f: Fold): Issue[] {
   if (!hinge.pivot && Math.abs(still.thick - turning.thick) > NEAR) fail(`the halves are ${show(still.thick)} and ${show(turning.thick)} mm thick: for that, the lid needs a "pivot"`);
   if (screen && hinge.pivot) fail('one screen across both halves can not turn about a pivot: leave "pivot" out, or draw the screen among the marks on one half');
   if (screen && !(screen.bend > 0 && screen.bend < Math.min(still.to, turning.to) / 2)) fail('screen.bend is how far the curve reaches from the fold: more than 0, and less than half of a half');
-  if (issues.length) return issues;
+  if (hinge.barrel && !hinge.pivot) fail('a "barrel" is for a lid, so it needs a "pivot": the middle of the round bar');
+  if (hinge.barrel && hinge.pivot) {
+    const { r, still: base = [], turning: arms = [] } = hinge.barrel, all = [...base, ...arms].sort((a, b) => a[0] - b[0]);
+    if (all.some(([a, b], i) => a < -NEAR || b > length + NEAR || b <= a || (i > 0 && a < all[i - 1][1] - NEAR))) fail('the pieces of the hinge run into each other, or off the end');
+    if ((turning.from ?? 0) < hinge.pivot[0] + r) fail(`the lid starts inside the hinge: "from" has to be more than ${show(hinge.pivot[0] + r)}`);
+    if (!base.length || !arms.length) warn('a hinge has pieces on both halves: "still" ones stand up from the base, and "turning" ones are joined to the lid');
+  }
+  if (issues.some((i) => i.level === 'error')) return issues;
 
   // the numbers: each has a source, and the drawing agrees with it
   for (const [k, q] of Object.entries(facts)) {
