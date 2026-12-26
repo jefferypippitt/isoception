@@ -1,0 +1,164 @@
+/* The palette of the drawings in components/isoception/figures, on the same --iso-* hooks */
+.root {
+  --_ink: var(--iso-ink, #1c1e22);
+  --_muted: var(--iso-muted, #70747e);
+  --_edge: var(--iso-edge, #878b96);
+  --_line: var(--iso-line, #c9cbd3);
+  --_faint: var(--iso-faint, #e3e4e9);
+  --_top: var(--iso-top, #fefefe);
+  --_front: var(--iso-front, #f5f5f8);
+  --_side: var(--iso-side, #e7e8ed);
+  --_accent: var(--iso-accent, #5ea500);
+  --_soft: var(--iso-soft, color-mix(in srgb, var(--_accent) 11%, var(--_top)));
+  --_hole: var(--iso-hole, #2b2d33);
+  --_dark: var(--iso-dark, #25272c);
+  --_dark2: var(--iso-dark2, #15161a);
+  --x: #f23f58;
+  --y: #7fb61d;
+  --z: #3b8ef0;
+}
+:global(.dark) .root {
+  --_ink: var(--iso-ink, #f2f2f3);
+  --_muted: var(--iso-muted, #9a9ea8);
+  --_edge: var(--iso-edge, #7c808b);
+  --_line: var(--iso-line, #454852);
+  --_faint: var(--iso-faint, #2c2e35);
+  --_top: var(--iso-top, #212329);
+  --_front: var(--iso-front, #191b1f);
+  --_side: var(--iso-side, #121317);
+  --_accent: var(--iso-accent, #9ae600);
+  --_soft: var(--iso-soft, color-mix(in srgb, var(--_accent) 15%, var(--_top)));
+  --_hole: var(--iso-hole, #050506);
+  --_dark: var(--iso-dark, #0d0e10);
+  --_dark2: var(--iso-dark2, #060607);
+  --x: #ff4a63;
+  --y: #8bc926;
+  --z: #4a9cff;
+}
+
+/* Sideways turns the phone, up and down still scrolls the page */
+.stage {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+}
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The dimensions are only right from the starting angle: gone at once, back with a fade */
+.words {
+  transition: opacity 0.2s;
+}
+[data-turned] > .words {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+.gizmo {
+  isolation: isolate;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: background-color 0.15s;
+}
+.gizmo:hover,
+.gizmo[data-dragging] {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.gizmo[data-dragging] {
+  cursor: grabbing;
+}
+.line {
+  position: absolute;
+  left: 44px;
+  top: 43px;
+  width: 30px;
+  height: 2px;
+  background: var(--c);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.ball {
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #101114;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+}
+/* An easier target than it looks */
+.ball::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+}
+.ball:hover {
+  filter: brightness(1.12);
+}
+.far {
+  background: color-mix(in srgb, var(--c) 32%, var(--background));
+  box-shadow: inset 0 0 0 1.5px var(--c);
+  color: var(--foreground);
+  font-size: 10px;
+}
+.far > span {
+  opacity: 0;
+}
+.far:hover > span,
+.far:focus-visible > span {
+  opacity: 1;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #35373d;
+  color: #f4f4f5;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color 0.15s;
+}
+.tool:hover,
+.tool[data-dragging] {
+  background: #4b4e56;
+}
+.tool[aria-pressed="true"] {
+  background: #3b72c4;
+}
+.drag {
+  touch-action: none;
+}
+.zoom {
+  cursor: ns-resize;
+}
+.pan {
+  cursor: move;
+}
+.ball:focus-visible,
+.tool:focus-visible {
+  outline: 2px solid var(--focus-ring, #6b97ff);
+  outline-offset: 2px;
+}
+.stage:focus-visible {
+  outline: 2px solid var(--focus-ring, #6b97ff);
+  outline-offset: -6px;
+}

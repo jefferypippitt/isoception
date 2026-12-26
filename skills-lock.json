@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "fluid-functionalism": {
+      "commit": "4fc74289046c89c58bc36ee8dc73a4f85d02f253",
+      "computedHash": "2274aa61654ef7818832fbf13fc11841ee5310b1411e28eca6d0259c29630fae",
+      "skillPath": "skills/fluid-functionalism/SKILL.md",
+      "source": "mickadesign/fluid-functionalism",
+      "sourceType": "github"
+    },
+    "ui-sdk": {
+      "commit": "5f74f36a0590f3c08ab02c7d351f9e4656128b12",
+      "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

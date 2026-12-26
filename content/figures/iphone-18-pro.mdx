@@ -1,0 +1,39 @@
+## Use it
+
+```tsx
+import { Iphone18Pro } from "@/components/isoception/figures/iphone-18-pro";
+
+<Iphone18Pro className="w-full max-w-3xl" />
+```
+
+Or put it together from its parts, and change just one of them:
+
+```tsx
+<Iphone18ProRoot className="w-full max-w-3xl">
+  <Iphone18ProBody />
+  <Iphone18ProPlateau />
+  <Iphone18ProCameras className="[--iso-accent:deeppink]" />
+  <Iphone18ProButtons />
+</Iphone18ProRoot>
+```
+
+Keep the parts in this order, since each one is drawn over the last. This version leaves out `Iphone18ProDimensions`, so it has no sizes on it.
+
+The figure takes your accent from `--iso-accent` and your font from `--iso-font`, follows light and dark, and needs no JavaScript. On a phone, hide the small labels with `max-sm:[&_.iso-words]:hidden`.
+
+## Measurements
+
+<Measurements />
+
+## How it was drawn
+
+The length, width, thickness, cameras and buttons come from the dimensional drawing Apple publishes for accessory makers. The figure is built from those numbers in millimetres, so the labels are measured off the drawing itself.
+
+## What is estimated
+
+- **Corner radius.** The real corner is not a circle. This one passes through the middle point of Apple's corner profile.
+- **Camera plateau.** Apple gives its height but not its width or length. Both are measured off the back view.
+
+## What is left out
+
+The Apple logo, and anything on the screen side beyond a plain outline.

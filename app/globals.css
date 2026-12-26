@@ -995,3 +995,13 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
 }
+
+/* The figures and illustrations in components/isoception follow the site's accent, font and page colour */
+:root {
+  --il-accent: var(--fluid-accent);
+  --il-font: var(--font-sans);
+  --il-page: var(--background);
+  --iso-accent: var(--fluid-accent);
+  --iso-font: var(--font-sans);
+  --iso-page: var(--background);
+}

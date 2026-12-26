@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+// Every example draws clean, and the mistakes agents make are caught. Run after changing anything in scripts, examples or templates.
+import { readdirSync } from 'node:fs';
+import { component, figure, load, type Options, preview, shared, spaceOf } from './figure.ts';
+import type { Brief, Fig, Key, Part } from './types.ts';
+import { fileURLToPath } from 'node:url';
+let bad = 0; const ok = (c: unknown, m: string) => { if (!c) { bad++; console.log(`fail: ${m}`); } };
+const dir = new URL('../examples/', import.meta.url);
+for (const n of readdirSync(dir).filter((q) => q.includes('.figure.'))) {
+  const fig = await load<Fig>(fileURLToPath(new URL(n, dir)));
+  const runs = fig.parts.some((p) => !p.inside && [p.top, p.front, p.side].some((l) => l?.some((m) => m.keys)));
+  for (const view of fig.parts.some((p) => p.lift) ? ['closed', 'exploded'] : ['closed']) for (const labels of ['none', 'dimensions', 'parts', 'both']) for (const motion of ['none', 'loop', 'scroll', 'live', 'touch']) {
+    const r = figure(fig, { brief: { view, labels, motion } }), who = `${n} ${view} ${labels} ${motion}`, errors = r.issues.filter((i) => i.level === 'error');
+    ok(!errors.length && r.svg, `${who}: ${errors.map((i) => i.m).join('; ')}`); ok(!/NaN|undefined/.test(r.svg), `${who}: a number is missing`);
+    const c = component(r, { file: 'x', from: 'x' });
+    ok(!c.issues.length, `${who}: ${c.issues.map((i) => i.m).join('; ')}`); ok(!/undefined|NaN|\biso[a-z0-9]{5,}-|~~|@@/.test(c.code), `${who}: something was left over in the component`);
+    // every solid is in the component once, and every style it uses is there
+    const count = (t: string, re: RegExp) => (t.match(re) ?? []).length, shapes = (t: string) => count(t, /<(path|rect|circle|text)\b/g);
+    const bare = (t: string) => t.replace(/<(mask|pattern)[\s\S]*?<\/\1>/g, ''); ok(shapes(bare(c.code.split('const CSS')[0])) === shapes(bare(r.svg)), `${who}: the component lost or gained a shape`);
+    for (const [, k] of c.code.matchAll(/className="(iso-\d+)"/g)) ok(c.code.split('const CSS')[1].includes(`.${k}{`), `${who}: ${k} has no style`);
+    ok(c.live === (motion === 'live') && c.code.startsWith('"use client"') === c.live, `${who}: only a live component runs in the browser`);
+    if (motion === 'none' || motion === 'loop') ok(/@keyframes/.test(r.svg) === (motion === 'loop' && (view === 'exploded' || /dimensions|both/.test(labels) || runs)), `${who}: motion`);
+  }
+  const r = figure(fig); ok(!r.issues.length, `${n}: ${r.issues.map((i) => i.m).join('; ')}`); ok(figure(fig).svg === r.svg, `${n} is not repeatable`); ok(preview(fig, r).includes('<table>'), `${n}: preview`);
+}
+const base = (o: Partial<Fig> = {}): Fig => ({ name: 'Box', facts: { w: { value: 40, status: 'given' } }, parts: [{ id: 'a', at: [0, 0, 0], size: [40, 40, 10], tone: 'accent', facts: { x: 'w' } }], ...o });
+const says = (fig: Fig, re: RegExp, brief?: Partial<Brief>) => figure(fig, { brief }).issues.some((i) => re.test(i.m)), part = (o?: Partial<Part>): Part => ({ id: 'b', at: [0, 0, 10], size: [40, 40, 5], ...o });
+ok(says(base({ facts: { w: { value: 41, status: 'given' } } }), /drawn 40 mm, but fact "w" says 41/), 'a part that disagrees with its fact');
+ok(says(base({ facts: { w: { value: 40, status: 'official' } } }), /needs the URL/), 'an official number with no URL');
+ok(says(base({ facts: { w: { value: 40, status: 'estimated' } } }), /say how/), 'an estimate with no reason');
+ok(says(base({ dims: [{ part: 'a', axis: 'x', from: 0, to: 30, fact: 'w' }] }), /drawn 30 mm/), 'a dimension that disagrees');
+ok(says(base({ parts: [...base().parts, part({ at: [20, 20, 5] })] }), /run through/), 'parts that overlap');
+ok(says(base({ parts: [...base().parts, part({ id: 'a' })] }), /two parts/), 'one id twice');
+ok(says(base({ parts: [part({ size: [40, 0, 5] })] }), /size is above 0/), 'a flat part');
+ok(says(base(), /needs parts with a "lift"/, { view: 'exploded' }), 'nothing to explode');
+ok(says(base(), /too bare/), 'a bare figure');
+const cap = (o: Partial<Part>) => base({ parts: [...base().parts, part({ size: [20, 20, 8], ...o })] });
+ok(figure(cap({ taper: 3 })).svg !== figure(cap({})).svg && figure(cap({ taper: 3 })).svg === figure(cap({ taper: [3, 3, 3, 3] })).svg, 'a part that narrows');
+ok(figure(cap({ taper: 0 })).svg.replace(/iso\w+/g, '') === figure(cap({})).svg.replace(/iso\w+/g, ''), 'no taper changes nothing');
+ok(says(cap({ taper: 10 }), /leave some top/), 'a taper with no top left');
+ok(says(cap({ taper: 2, axis: 'x' }), /can taper/), 'a taper on its side');
+ok(says(cap({ taper: 2, front: [{ type: 'dot', at: [5, 4] }] }), /it tapers/), 'marks on a slope');
+ok(figure(base({ facts: { w: { value: 40, status: 'estimated', why: 'photo' } }, dims: [{ part: 'a', axis: 'x', fact: 'w' }] })).svg.includes('≈ 40 mm'), 'an estimate is marked');
+ok(figure(base()).svg.includes('--_accent:var(--iso-accent,'), 'the site can set the accent');
+ok(!figure(base({ accent: ['#2563eb', '#60a5fa'], ownAccent: true })).svg.includes('--iso-accent'), 'a figure can keep its own accent');
+ok(figure(base({ unit: 'in', dims: [{ part: 'a', axis: 'x', fact: 'w' }] })).svg.includes('1.57 in'), 'inches');
+const lens = { ...part({ size: [10, 10, 4], r: 5 }) }, called = (o: object) => base({ parts: [...base().parts, lens], facts: { ...base().facts, d: { value: 10, status: 'given' } }, dims: [{ part: 'b', axis: 'x', fact: 'd', ...o }] });
+ok(figure(called({ callout: 'right' })).svg.includes('Ø 10 mm'), 'a round part is called out by its diameter');
+ok(says(called({ callout: 'up' }), /callout is/), 'a callout to nowhere');
+ok(figure(called({})).svg.includes('class="iso-words"') && !figure(called({}), { brief: { labels: 'none' } }).svg.includes('class="iso-words"'), 'words can be hidden');
+ok(figure(base({ name: '<b>"&' })).svg.includes('&lt;b&gt;&quot;&amp;'), 'the name is escaped');
+const open = (motion: string, o: Partial<Fig> = {}) => figure(base({ parts: [{ ...base().parts[0], name: 'Lid', lift: 30, press: 1 }, part({ id: 'c', at: [0, 0, 0], inside: true, name: '<In>' }), part({ of: 'a', lift: 30 })], ...o }), { brief: { view: 'exploded', labels: 'none', motion } });
+const moving = open('live').svg;
+ok(/data-opens/.test(moving) && /\[data-open\]/.test(moving), 'live opens');
+ok((moving.match(/data-part="a"/g) ?? []).length === 2, 'a part lights up with the one it belongs to');
+ok(/data-tip="c"/.test(moving) && moving.includes('&lt;In&gt;') && /data-press/.test(moving), 'live names and presses');
+ok(!/@keyframes/.test(moving), 'live has no clock');
+ok(/animation-timeline:--iso/.test(open('scroll').svg) && !/data-part|data-open/.test(open('scroll').svg), 'scroll is CSS only');
+ok(says(base({ parts: [...base().parts, part({ of: 'nope' })] }), /which does not exist/), 'belongs to nothing');
+ok(says(base(), /nothing answers/, { motion: 'live' }), 'live with no names');
+const ruled = (o?: Partial<Fig>) => /fill="url\(#iso\w+-r\)"/.test(figure(base(o)).svg);
+ok(!ruled() && ruled({ shadow: true }), 'a ruled shadow only when asked for');
+// marks that move
+const spin = (keys: Key[], brief?: Options['brief']) => figure(base({ parts: [{ ...base().parts[0], top: [{ type: 'dot', at: [20, 20], r: 4, keys }] }] }), { brief: { labels: 'none', ...brief } }), wheel: Key[] = [[0, { turn: 0 }], [1, { turn: 360 }]];
+ok(/rotate\(360deg\)/.test(spin(wheel).svg) && !spin(wheel).issues.some((i) => /jumps/.test(i.m)), 'a full turn is not a jump');
+ok(spin([[0, {}], [1, { x: 5 }]]).issues.some((i) => /jumps/.test(i.m)), 'a loop that jumps');
+ok(!/@keyframes/.test(spin(wheel, { motion: 'none' }).svg), 'none holds the marks still');
+const turned = component(spin(wheel), { file: 'x', from: 'x' }).code;
+ok(/className="iso-1"/.test(turned) && /\.iso-1\{animation:x-1 /.test(turned) && !/"use client"/.test(turned), 'a mark that moves works in the component, with no JavaScript');
+// the component and its parts
+const made = (o: Partial<Fig>, brief?: Partial<Brief>, ts = true) => component(figure(base(o), { brief }), { file: 'my-box', from: 'x', ts }), two = (o: Partial<Part> = {}) => ({ parts: [{ ...base().parts[0], name: 'Lid', lift: 30, ...o }, part({ id: 'c', at: [0, 0, 0], inside: true, name: 'In <1> {x}' }), part({ id: 'd', at: [0, 0, 10], size: [5, 5, 2], lift: 30 })] });
+const lone = made(two());
+ok(lone.components.join() === 'MyBoxLid' && /export function MyBox\(props: /.test(lone.code) && /export function MyBoxRoot\(/.test(lone.code), 'a component, its root and its parts');
+ok(!/"use client"|live-figure/.test(lone.code), 'a still figure needs nothing');
+ok(/<g data-part="lid" \{\.\.\.props\}>/.test(lone.code), 'a part takes props');
+ok(/:is\(\[data-figure=my-box\],\[data-figure=my-box\] \[data-part\]\)\{--_ink/.test(lone.code), 'one part can have its own colours');
+const lively = made(two({ press: 1 }), { view: 'exploded', labels: 'none', motion: 'live' });
+ok(lively.components.join() === 'MyBoxIn1X,MyBoxLid,MyBoxLabels' && /from "\.\/live-figure"/.test(lively.code) && !/opens=/.test(lively.code), 'a live component');
+ok(lively.code.includes('{"In <1> {x}"}'), 'a name is safe in JSX'); ok(/\[data-pressed\] \.iso-/.test(lively.code), 'a button presses');
+ok(/opens=\{false\}/.test(made(two(), { labels: 'none', motion: 'live' }).code), 'a closed live figure does not open');
+ok(!/: (RootProps|PartProps|Omit)|import \{[^}]*type /.test(made(two(), { view: 'exploded', motion: 'live' }, false).code), '.jsx has no types');
+ok(made({}).issues.some((i) => /one piece/.test(i.m)) && made({}).components.join() === 'MyBoxBody', 'a figure with no names');
+const twin = made({ parts: [{ ...base().parts[0], name: 'Port' }, part({ name: 'Port' }), part({ id: 'l', at: [0, 0, 15], name: 'Labels' })] });
+ok(twin.components.join() === 'MyBoxPort,MyBoxPort2,MyBoxLabelsPart' && twin.issues.length === 2, 'two parts with one name, and a name that is taken');
+// touch: keys that go down alone, and a knob
+const board = (knob: Partial<Part> = {}) => ({ parts: [{ ...base().parts[0], name: 'Case', press: undefined }, part({ id: 'k1', name: 'Keys', at: [2, 2, 10], size: [8, 8, 5], press: 2 }), part({ id: 'k2', of: 'k1', at: [12, 2, 10], size: [8, 8, 5], press: 2 }), part({ id: 'bar', name: 'Bar', at: [2, 30, 10], size: [12, 3, 1], top: [{ type: 'dot', at: [2, 1.5] }, { type: 'dot', at: [6, 1.5] }] }), part({ id: 'kn', name: 'Knob', at: [22, 22, 10], size: [16, 16, 5], r: 8, turns: 270, lights: 'bar', top: [{ type: 'path', d: 'M8 1V3' }], ...knob })] });
+const touchy = { labels: 'none', motion: 'touch' } as const, keyed = made({ parts: board().parts.slice(0, 3) }, touchy), knobbed = made(board(), touchy);
+ok(!keyed.needs && !/"use client"|touch-figure/.test(keyed.code) && keyed.code.split('className="iso-key"').length === 3 && /\.iso-key:hover \.iso-/.test(keyed.code), 'keys go down alone, with no JavaScript');
+ok(knobbed.needs === 'touch' && /from "\.\/touch-figure"/.test(knobbed.code) && /<TouchFigureDial data-part="knob" sweep=\{270\} aria-label="Knob"/.test(knobbed.code) && !/role="img"/.test(knobbed.code), 'a knob that turns');
+ok(knobbed.code.includes('<g data-part="keys" aria-hidden="true"') && !/data-part="knob"[^>]*aria-hidden/.test(knobbed.code), 'only the knob is read out');
+ok(knobbed.code.split('var(--_level').length === 3, 'a light for each dot');
+ok(!/iso-key|iso-turns|--_level/.test(made(board(), { labels: 'none', motion: 'none' }).code), 'still when it is not touch');
+ok(says(base(board({ r: 2 })), /only a round part/, touchy) && says(base(board({ lights: 'k1' })), /no dots/, touchy) && says(base(), /nothing answers/, touchy), 'a knob that can not work');
+// two parts that are each partly in front of the other
+const hook = made({ parts: [{ id: 'a', name: 'A', at: [0, 0, 0], size: [40, 10, 10], facts: { x: 'w' } }, { id: 'b', name: 'B', at: [0, 10, 0], size: [10, 10, 10] }, { id: 'a2', of: 'a', at: [0, 20, 0], size: [40, 10, 10] }] });
+ok(/mask id=\{`\$\{id\}-cut-1`\}/.test(hook.code) && /:not\(:has\(\[data-part=[ab]\]\)\) \.iso-cut-1\{mask:none\}/.test(hook.code), 'parts that interlock');
+ok(component(figure(base()), { file: '3d-box', from: 'x' }).code.includes('export function Figure3dBox('), 'a file name that starts with a number');
+for (const lib of [[shared('live', true), shared('live', false)], [shared('touch', true), shared('touch', false)]]) ok(lib.every((t) => t.startsWith('"use client"')) && !/ChangeReason|: string|<\{|interface |\bas /.test(lib[1].replace(/\/\/.*/g, '')), 'the shared files, with and without types');
+// the positions written for `space` are the ones it was drawn with
+const front = figure(await load<Fig>(fileURLToPath(new URL('phone-front.figure.ts', dir)))), place = await import(`data:text/javascript,${encodeURIComponent(spaceOf(front, false))}`);
+const near = (a: number[], b: number[]) => a.length === 6 && a.every((n, i) => Math.abs(n - b[i]) < 0.02), nums = (t: string) => (t.match(/-?[\d.]+/g) ?? []).map(Number), drawn = [...front.svg.matchAll(/matrix\(([^)]+)\)/g)].map((m) => nums(m[1]));
+ok(drawn.some((m) => near(nums(place.onTop(8)), m)), 'space: the glass is where it is drawn'); ok(drawn.some((m) => near(nums(place.onFront(148, 7)), m)), 'space: so is the port');
+const plug = place.barY(36, 4, [8, 2], [148, 160], 1); ok(/^M[\d. L-]+Z$/.test(plug.all) && /^M[\d. L-]+Z$/.test(plug.face), 'space: a plug'); ok(!/: Point|: number|type /.test(spaceOf(front, false).replace(/\/\/.*|\/\*\*.*/g, '')), 'space without types');
+// one folder in a project: what a page imports, and beside it what that is made from
+const { home, outOf, toLib } = await import('./home.ts'), at = 'components/isoception';
+ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');
+ok(toLib(`${at}/figures/a.tsx`) === '../lib' && toLib('C:\\x\\isoception\\illustrations\\a.tsx') === '../lib' && toLib('components/figures/a.tsx') === '.' && home(fileURLToPath(dir)) === at, 'where what it shares is');
+ok(/from "\.\.\/lib\/live-figure"/.test(component(figure(base({ parts: [{ ...base().parts[0], name: 'Lid', lift: 30 }, part({ id: 'in', at: [0, 0, 0], name: 'In' })] }), { brief: { motion: 'live' } }), { file: 'x', from: 'x', lib: '../lib' }).code), 'a live component finds it');
+console.log(bad ? `${bad} failed` : 'all passed'); process.exitCode = bad ? 1 : 0;
+await import('../illustrations/scripts/test.ts');

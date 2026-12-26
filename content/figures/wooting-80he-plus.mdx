@@ -1,0 +1,53 @@
+## Use it
+
+```tsx
+import { Wooting80hePlus } from "@/components/isoception/figures/wooting-80he-plus";
+
+<Wooting80hePlus className="w-full max-w-3xl" />
+```
+
+Point at a key and it goes down. Drag the knob around to turn it, or press it to switch the lights off and on. From the keyboard, Tab to the knob, then use the arrow keys and Enter.
+
+To use the knob for something of yours, such as the volume, give it a value from 0 to 100:
+
+```tsx
+<Wooting80hePlus value={volume} onValueChange={setVolume} />
+```
+
+Or put it together from its parts, and change just one of them:
+
+```tsx
+<Wooting80hePlusRoot className="w-full max-w-3xl">
+  <Wooting80hePlusCase />
+  <Wooting80hePlusKeys />
+  <Wooting80hePlusKnob className="[--iso-accent:deeppink]" />
+  <Wooting80hePlusLightBar />
+  <Wooting80hePlusArrows />
+</Wooting80hePlusRoot>
+```
+
+Keep the parts in this order, since each one is drawn over the last.
+
+The figure takes your accent from `--iso-accent` and your font from `--iso-font`, and follows light and dark. The knob needs React 19 and two packages, `@ui-sdk/core` and `@ui-sdk/react`, which the install command adds.
+
+## Measurements
+
+<Measurements />
+
+## How it was drawn
+
+This is the zinc version, with the knob fitted and the ANSI layout. The width and depth are Wooting's own. The place of every key comes from the key plate Wooting publishes for the 80HE+. The openings in the case and the light bar come from its files for the 80HE, which has the same key layout and outline.
+
+## What is estimated
+
+- **Case height.** Wooting gives 19.4 mm at the front for the 80HE. A side photo of the 80HE+ agrees.
+- **Knob and keycaps.** Their sizes, and how much the keycaps narrow towards the top, are measured off Wooting's photos. So are the case's rounded corners and the curved seam around its sides.
+
+## What is left out
+
+- **The slope.** The real keyboard rises 2.8° towards the back, to 35 mm overall. This one is level, at its front height.
+- **The dip in each keycap.** The real tops are slightly hollow, and each row leans a little differently. Here every top is flat and level.
+- **The Wooting logo**, on the knob and on the key next to Ctrl.
+- **The cable port**, which is at the back.
+
+The keys go down the full 4 mm of the real ones. The knob and the lights are made up to work together here. It isn't a record of what the light bar shows.

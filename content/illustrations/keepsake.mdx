@@ -1,0 +1,21 @@
+## Use it
+
+```tsx
+import { Keepsake } from "@/components/isoception/illustrations/keepsake";
+
+<Keepsake />
+```
+
+It is hidden from screen readers, because the sentence beside it says the same thing.
+
+## What it shows
+
+A desk calendar, with a page for each month. On three of them you tell the **agent** something: a **conversation** (round), a **file** (lines) and a **decision** (a full tile). Then newer months land in front and cover them. When it matters those three pages come up again, a path runs from each to the agent, and it has all three at hand.
+
+It was made for this section: "Long-term memory. Agents recall past conversations, files, and decisions, so you don't explain the same context twice." [See it in that section](/examples/agent-teams).
+
+## How it moves
+
+In three stages, 9.9 seconds in all: **Tell it**, **Months pass** and **Recall**. Each one does a single thing and then rests. With reduced motion set, it holds still at Recall, with the three found again.
+
+The days are lists at the top of `components/isoception/lib/illustrations/keepsake.ts`. Change them and render it again.

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
+import { Container } from "@/components/layout/container";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { Providers } from "@/components/providers";
 
 // Inter with its optical-size axis: Fluid Functionalism animates a label's
@@ -11,7 +14,7 @@ const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-sans
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "My app",
+  title: "Isoception",
   description: "Built with Fluid Functionalism.",
 };
 
@@ -31,7 +34,17 @@ export default function RootLayout({
       style={{ "--fluid-accent": "light-dark(#5EA500, #9AE600)" } as React.CSSProperties}
     >
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <div className="flex min-h-svh flex-col">
+            <SiteHeader />
+            <main className="flex flex-1 flex-col">
+              {children}
+              {/* Carries the rails down to the footer when a page is short */}
+              <Container aria-hidden className="flex-1 [[data-fill]~&]:hidden" />
+            </main>
+            <SiteFooter />
+          </div>
+        </Providers>
       </body>
     </html>
   );
