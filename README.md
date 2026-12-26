@@ -7,7 +7,7 @@ An agent skill that draws isometric art in code. It makes two things:
 
 You get React components or SVG files that follow light and dark mode.
 
-See more on [the website](https://isoception.vercel.app).
+See more on [the website](https://www.isoception.com).
 
 ## Install the skill
 
@@ -51,7 +51,7 @@ npx shadcn@latest add jefferypippitt/isoception/game-boy-advance-sp
 
 ## What it gets wrong
 
-Parts that no source gives a size for are estimated from photos. The [Limitations page](https://isoception.vercel.app/limitations) shows how much the result depends on the model you use.
+Parts that no source gives a size for are estimated from photos. The [Limitations page](https://www.isoception.com/limitations) shows how much the result depends on the model you use.
 
 ## Run the website
 
