@@ -202,7 +202,7 @@ export function figure(fig: Fig, opt: Options = {}): Made {
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-const FILES = { live: 'live-figure', touch: 'touch-figure', audio: 'audio-figure', space: 'space' };
+const FILES = { fold: 'fold', foldFigure: 'fold-figure', live: 'live-figure', touch: 'touch-figure', audio: 'audio-figure', space: 'space' };
 /** The files a component made of parts needs. One that is already there is left as it is. */
 export function shared(name: keyof typeof FILES, ts: boolean) {
   const code = readFileSync(new URL(`../templates/${FILES[name]}.ts`, import.meta.url), 'utf8').replace(/\r/g, '');
@@ -236,7 +236,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let fig: Fig;
   try {
     if (types) save(types, typesOf('define-figure'));
-    fig = await load<Fig>(src); if (!fig?.parts) throw new Error('it has no figure as its default export');
+    fig = await load<Fig>(src); if (!fig?.parts) throw new Error(/\.fold\./.test(src) ? 'this one folds: draw it with fold.ts' : 'it has no figure as its default export');
   } catch (error) { console.error(`${basename(src)}: ${(error as Error).message}`); process.exit(1); }
   const made = figure(fig, opt), out = opt.out ?? fig.out ?? outOf(src), ext = out ? extname(out) : '', jsx = ext === '.tsx' || ext === '.jsx', ts = ext === '.tsx', lib = out ? toLib(out) : '.', near = (name: string) => join(dirname(out ?? ''), lib, name).replace(/\\/g, '/');
   const bad = made.issues.some((i) => i.level === 'error'), rel = relative(process.cwd(), resolve(src)).replace(/\\/g, '/');

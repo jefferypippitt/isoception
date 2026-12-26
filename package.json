@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "figures": "node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro-inside.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro-front.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/wooting-80he-plus.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/game-boy-color-opus.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/game-boy-color-sonnet.figure.ts",
+    "figures": "node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro-inside.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro-front.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/wooting-80he-plus.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/game-boy-color-opus.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/game-boy-color-sonnet.figure.ts && node skills/isoception/scripts/fold.ts components/isoception/lib/figures/iphone-duo.fold.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

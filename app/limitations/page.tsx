@@ -29,7 +29,8 @@ export default function LimitationsPage() {
         </h1>
         <p className={cn(typeClass("body"), "max-w-xl text-muted-foreground")}>
           Your agent’s model does the drawing, so use the strongest one you have to get more detailed
-          figures and illustrations.
+          figures and illustrations. It may not get everything right the first time, so expect to ask for
+          a change or two.
         </p>
       </Section>
 

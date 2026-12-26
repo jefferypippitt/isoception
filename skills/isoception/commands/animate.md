@@ -4,7 +4,7 @@ Takes a figure that exists and adds something that moves on it: a weather widget
 
 For an illustration, go to `<skill>/illustrations/index.md`.
 
-No figure yet? Draw it first: `new.md`, with `labels: 'none'`. Opening the device is `exploded.md`.
+No figure yet? Draw it first: `new.md`, with `labels: 'none'`. Taking the device apart is `exploded.md`, and opening it on its hinge is `fold.md`.
 
 1. **Find the figure and read it**, as `edit.md` says.
 2. **What, and where?** "Add a weather widget to the iPhone screen" says both. If they only said "animate it", ask one question, with two or three things this device really does as the options.

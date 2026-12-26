@@ -33,7 +33,7 @@ const button = <Id extends string>(id: Id, y: number, half: number): Solid<Id> =
 
 export default defineFigure({
   name: "iPhone 18 Pro",
-  brief: { view: "closed", labels: "dimensions", motion: "loop", about: "the three cameras" },
+  brief: { view: "closed", labels: "none", motion: "none", about: "the three cameras" },
   accent: ["#5EA500", "#9AE600"],
   facts: {
     length: official(L, "Length"),
@@ -86,6 +86,7 @@ export default defineFigure({
     { id: "side-button", of: "body", at: [-0.45, 55.53 - 8.85, MID - 1.33], size: [0.45, 17.7, 2.66], r: 1.33, axis: "x", line: "soft" },
     { id: "camera-control", of: "body", at: [-0.05, 98.4 - 8.55, MID - 1.515], size: [0.05, 17.1, 3.03], r: 1.515, axis: "x", line: "soft" },
   ],
+  // not drawn while labels is "none", but the homepage viewport shows them
   dims: [
     { part: "body", axis: "x", fact: "width" },
     { part: "body", axis: "y", fact: "length" },

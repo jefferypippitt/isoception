@@ -1,0 +1,44 @@
+## Use it
+
+```tsx
+import { IphoneDuo } from "@/components/isoception/figures/iphone-duo";
+
+<IphoneDuo className="w-full max-w-3xl" />
+```
+
+It folds shut, turns over and opens flat by itself while it is on the screen. To hold it still, say how far open it is, from 0 (shut) to 180 (flat):
+
+```tsx
+<IphoneDuo angle={120} />
+```
+
+Tie that number to a slider or to the scroll, and the phone follows it. When it is shut, `turn` rolls it over, from 0 (cameras up) to 180 (small screen up):
+
+```tsx
+<IphoneDuo angle={0} turn={180} />
+```
+
+The figure takes your accent from `--iso-accent` and follows light and dark. It needs JavaScript to move, but no extra packages. For people who have reduced motion turned on, it stays half open.
+
+## Measurements
+
+<Measurements />
+
+## How it was drawn
+
+Apple publishes a dimensional drawing for people who make cases. One of its pages shows where each half is at every 10° of the fold. The two halves here follow those positions, with a smooth path between them.
+
+The cameras, hinges, buttons, speakers and port also come from that drawing.
+
+## What is estimated
+
+- **The front cameras.** Their places are Apple's. Their sizes are the clear areas Apple asks case makers to leave, so the real lenses are smaller. On the large screen the camera is under the display, and it is drawn here so you can see where it sits.
+- **The bend in the screen.** Apple doesn't show its shape, so the curve is by eye.
+- **Corner radius.** The real corner is not a circle. This one passes through the middle point of Apple's corner profile.
+- **The slope around the cameras.** Apple gives its outline. How it rises is by eye.
+
+## What is left out
+
+- **The rounded edges.** The real sides curve into the front and back. Here they are straight.
+- **The volume buttons**, which are on the far end.
+- **The Apple logo.**

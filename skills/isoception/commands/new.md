@@ -2,6 +2,8 @@
 
 Four steps: a quick look, the questions, the research, the drawing. Ask once, not all the way through.
 
+If the product folds, read `commands/fold.md` now: it changes what to ask and how to draw it.
+
 ## 1. A quick look, before asking anything
 
 - **The product.** If the user hasn't named one, ask for that alone, and whether they have a URL, PDF or photo of it.
@@ -12,7 +14,9 @@ Four steps: a quick look, the questions, the research, the drawing. Ask once, no
 
 Read `references/questions.md`, then ask **one round of up to four**. Use your question tool if you have one, otherwise a short numbered list. Skip every question the request, the project or the quick look already answered. If the user says to just make it, take the recommended answers and say which.
 
-A second round is only for something an answer opened up, such as which feature. Never a third.
+**An answer about something else is not an answer.** If they were asked what it should say and wrote about how it moves, do what they wrote, and ask the first question again. Don't fill in your own recommendation. Only "you choose", or silence on all of it, means take the recommended one.
+
+A second round is only for that, or for something an answer opened up, such as which feature. Never a third.
 
 ## 3. The research
 
@@ -25,7 +29,7 @@ Stop and ask only if the overall size can't be found, or two good sources disagr
 
 ## 4. The drawing
 
-1. Read `references/figure.md`, and the example closest to the product: `phone` (comes apart), `phone-front` (closed, to draw on: `references/scene.md`), `phone-weather` (a small widget made of marks), `laptop` (a screen that stands up), `raspberry-pi-5` (many small parts, from a real drawing). If it comes apart, read `commands/exploded.md` too: that comes with callouts.
+1. Read `references/figure.md`, and the example closest to the product: `phone` (comes apart), `phone-front` (closed, to draw on: `references/scene.md`), `phone-weather` (a small widget made of marks), `laptop` (a screen that stands up). If it comes apart, read `commands/exploded.md` too: that comes with callouts.
 2. Save the figure at `components/isoception/lib/figures/<name>.figure.ts` (`SKILL.md`, "Where files go"). The component goes to `components/isoception/figures/<name>.tsx` by itself, and the first run puts the types in `lib/define-figure.ts`. For a project whose pages aren't TypeScript, end `out` in `.jsx`: the source stays `.figure.ts`.
 3. Leave screens plain, unless they asked for something on them. Build outside in: the body, then the parts that make it recognisable from across a room, then the small things (buttons, ports, screws, seams). Name the parts someone would restyle or click: each becomes a component (`references/figure.md`, "The component").
 4. Check and look:
@@ -36,6 +40,7 @@ node <skill>/scripts/figure.ts components/isoception/lib/figures/acme-one.figure
 
 Fix every error and warning, then look at the preview beside a photo of the product. Go again when:
 
+- something in `references/check.md` isn't right. Read it now: these are what people send a figure back for
 - someone who owns one wouldn't recognise it
 - a part is the wrong shape, on the wrong side, or missing
 - a large face other than a screen is blank, or a leader crosses the part the figure is about

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip } from "@/components/ui/tooltip";
 
-const START = 80;
+const START = 50;
 
 /** The keyboard from the gallery. With `audio` it can be heard, and has a volume slider and a button to mute it. */
 export function Keyboard({ audio, className }: { audio: boolean; className?: string }) {

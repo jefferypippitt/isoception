@@ -12,7 +12,12 @@ export const FIGURES: Entry[] = [
   {
     slug: "iphone-18-pro",
     title: "iPhone 18 Pro",
-    blurb: "The back and its three cameras, with the main dimensions.",
+    blurb: "The back, with its three cameras picked out.",
+  },
+  {
+    slug: "iphone-duo",
+    title: "iPhone Duo",
+    blurb: "It opens flat, folds shut and turns over, with its hinges picked out.",
   },
   {
     slug: "wooting-80he-plus",

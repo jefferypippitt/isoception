@@ -10,4 +10,4 @@ export const home = (root = '.') => (existsSync(join(root, 'src')) && !existsSyn
 /** The way from a component to what it shares with others. Somewhere else than in the folder above, that is right beside it. */
 export const toLib = (out: string) => (/(^|[\\/])isoception[\\/](figures|illustrations)[\\/][^\\/]+$/.test(out) ? '../lib' : '.');
 /** Where a figure's component goes when the figure doesn't say: isoception/lib/figures/x.figure.ts -> isoception/figures/x.tsx */
-export const outOf = (src: string) => { const m = basename(src).match(/^(.+)\.figure\.(ts|mjs|js)$/); return m && /(^|[\\/])isoception[\\/]lib[\\/]figures$/.test(dirname(src)) ? join(dirname(src), '../../figures', `${m[1]}.${m[2] === 'ts' ? 'tsx' : 'jsx'}`).replace(/\\/g, '/') : undefined; };
+export const outOf = (src: string) => { const m = basename(src).match(/^(.+)\.(?:figure|fold)\.(ts|mjs|js)$/); return m && /(^|[\\/])isoception[\\/]lib[\\/]figures$/.test(dirname(src)) ? join(dirname(src), '../../figures', `${m[1]}.${m[2] === 'ts' ? 'tsx' : 'jsx'}`).replace(/\\/g, '/') : undefined; };

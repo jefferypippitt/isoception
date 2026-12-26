@@ -7,7 +7,7 @@
       "name": "iphone-18-pro",
       "type": "registry:component",
       "title": "iPhone 18 Pro",
-      "description": "An isometric iPhone 18 Pro, drawn to scale, with its measurements.",
+      "description": "An isometric iPhone 18 Pro, drawn to scale.",
       "files": [
         {
           "path": "components/isoception/figures/iphone-18-pro.tsx",
@@ -23,6 +23,34 @@
           "path": "components/isoception/lib/define-figure.ts",
           "type": "registry:file",
           "target": "@components/isoception/lib/define-figure.ts"
+        }
+      ]
+    },
+    {
+      "name": "iphone-duo",
+      "type": "registry:component",
+      "title": "iPhone Duo",
+      "description": "An isometric iPhone Duo, drawn to scale, that opens flat, folds shut and turns over.",
+      "files": [
+        {
+          "path": "components/isoception/figures/iphone-duo.tsx",
+          "type": "registry:component",
+          "target": "@components/isoception/figures/iphone-duo.tsx"
+        },
+        {
+          "path": "components/isoception/lib/figures/iphone-duo.fold.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/figures/iphone-duo.fold.ts"
+        },
+        {
+          "path": "components/isoception/lib/fold.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/fold.ts"
+        },
+        {
+          "path": "components/isoception/lib/fold-figure.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/fold-figure.ts"
         }
       ]
     },

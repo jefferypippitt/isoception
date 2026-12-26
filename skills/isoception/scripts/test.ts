@@ -104,9 +104,34 @@ const front = figure(await load<Fig>(fileURLToPath(new URL('phone-front.figure.t
 const near = (a: number[], b: number[]) => a.length === 6 && a.every((n, i) => Math.abs(n - b[i]) < 0.02), nums = (t: string) => (t.match(/-?[\d.]+/g) ?? []).map(Number), drawn = [...front.svg.matchAll(/matrix\(([^)]+)\)/g)].map((m) => nums(m[1]));
 ok(drawn.some((m) => near(nums(place.onTop(8)), m)), 'space: the glass is where it is drawn'); ok(drawn.some((m) => near(nums(place.onFront(148, 7)), m)), 'space: so is the port');
 const plug = place.barY(36, 4, [8, 2], [148, 160], 1); ok(/^M[\d. L-]+Z$/.test(plug.all) && /^M[\d. L-]+Z$/.test(plug.face), 'space: a plug'); ok(!/: Point|: number|type /.test(spaceOf(front, false).replace(/\/\/.*|\/\*\*.*/g, '')), 'space without types');
+// what folds: the examples are clean in every pose, and the mistakes are caught
+const { check, componentOf, preview: foldPage, svgOf } = await import('./fold.ts'), { loopOf, playAt, poseAt, turningAt } = await import('../templates/fold.ts');
+type Fold = import('../templates/fold.ts').Fold;
+for (const n of readdirSync(dir).filter((q) => q.includes('.fold.'))) {
+  const f = await load<Fold>(fileURLToPath(new URL(n, dir))), issues = check(f);
+  ok(!issues.length, `${n}: ${issues.map((i) => i.m).join('; ')}`); ok(foldPage(f, issues).includes('<table>'), `${n}: preview`);
+  for (let a = 0; a <= (f.limit ?? 180); a += 3) ok(!/NaN|undefined|Infinity/.test(svgOf(f, a)), `${n}: a number is missing at ${a}`);
+  // nothing jumps: not in the loop, not where it starts again, and not on the way into it
+  const steady = (at: (t: number) => { open: number; turn: number }, end: number) => { let was = at(0); for (let t = 16; t <= end; t += 16) { const now = at(t); if (Math.abs(now.open - was.open) + Math.abs(now.turn - was.turn) > 12) return false; was = now; } return true; };
+  ok(steady((t) => poseAt(f, t), 2 * loopOf(f)) && steady((t) => playAt(f, t), 3000 + loopOf(f)) && playAt(f, 0).open === f.rest, `${n}: it jumps`);
+}
+const flip = await load<Fold>(fileURLToPath(new URL('flip-phone.fold.ts', dir))), lid = await load<Fold>(fileURLToPath(new URL('laptop.fold.ts', dir)));
+const wrong = (f: Fold, re: RegExp) => check(f).some((i) => re.test(i.m)), to = (f: Fold, more: Partial<Fold>): Fold => ({ ...f, ...more });
+ok(Math.abs(turningAt(flip, 180).at(10, 5, 0)[1] + 10) < 1e-6 && Math.abs(turningAt(flip, 180).at(10, 5, 0)[2]) < 1e-6, 'flat, the halves mirror each other');
+ok(wrong(to(flip, { facts: { ...flip.facts, thick: { value: 16, name: 'x', status: 'given' } } }), /shut, the thickness is drawn 14.4 mm, but fact "thick" says 16/), 'a fold that disagrees with its fact');
+ok(wrong(to(flip, { facts: { ...flip.facts, open: { ...flip.facts.open, status: 'official' } as never } }), /needs the URL/), 'a fold with no source');
+ok(wrong(to(flip, { steps: [{ open: 0, move: 2000, rest: 900 }, { open: 90, move: 2000, rest: 900 }, { open: 180, move: 2000, rest: 900 }] }), /looks like a stall/), 'a stall while it opens');
+ok(wrong(to(flip, { steps: [{ open: 0, move: 2000, rest: 900 }, { open: 0, turn: 180, move: 2000, rest: 900 }, { open: 180, move: 2000, rest: 900 }] }), /still rolled over/), 'opening it while it is rolled over');
+ok(wrong(to(flip, { steps: [{ open: 0, move: 2000, rest: 1800 }, { open: 180, move: 2000, rest: 2200 }] }), /only a sliver/) && !wrong(lid, /only a sliver/), 'a hinge that is never seen');
+ok(!/class=/.test(svgOf(flip, 90)) && /path\{vector-effect:non-scaling-stroke\}/.test(foldPage(flip, [])), 'every line has the same weight');
+ok(/fill="var\(--_hole\)" stroke="var\(--_pit\)"/.test(svgOf(flip, 180)), 'a hole has an edge in the dark');
+ok(wrong(to(flip, { still: { ...flip.still, inside: [{ type: 'rect', at: [0, 3], size: [8, 60], color: 'accent' }] } }), /patch of accent on the screen/), 'a stripe of accent on the screen');
+ok(wrong(to(flip, { still: { ...flip.still, edge: [{ type: 'dot', at: [80, 3], r: 1 }] } }), /runs off its face/), 'a mark off its face');
+ok(wrong(to(lid, { hinge: { ...lid.hinge, pivot: [30, 13.6] } }), /goes .* mm into the other half/), 'a lid that goes into the base');
+ok(/from "\.\.\/lib\/fold-figure"/.test(componentOf('acme', { lib: '../lib', from: '../lib/figures/acme.fold' })) && shared('foldFigure', true).includes('from "./fold"') && !/: Fold\b|as const|type Fold/.test(shared('foldFigure', false).replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')), 'a component that folds finds what it needs');
 // one folder in a project: what a page imports, and beside it what that is made from
 const { home, outOf, toLib } = await import('./home.ts'), at = 'components/isoception';
-ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');
+ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && outOf(`${at}/lib/figures/acme.fold.ts`) === `${at}/figures/acme.tsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');
 ok(toLib(`${at}/figures/a.tsx`) === '../lib' && toLib('C:\\x\\isoception\\illustrations\\a.tsx') === '../lib' && toLib('components/figures/a.tsx') === '.' && home(fileURLToPath(dir)) === at, 'where what it shares is');
 ok(/from "\.\.\/lib\/live-figure"/.test(component(figure(base({ parts: [{ ...base().parts[0], name: 'Lid', lift: 30 }, part({ id: 'in', at: [0, 0, 0], name: 'In' })] }), { brief: { motion: 'live' } }), { file: 'x', from: 'x', lib: '../lib' }).code), 'a live component finds it');
 console.log(bad ? `${bad} failed` : 'all passed'); process.exitCode = bad ? 1 : 0;

@@ -69,7 +69,7 @@ export async function GalleryPage({ section, slug }: { section: SectionId; slug:
             <Art
               className={
                 section === "figures"
-                  ? cn("shrink-0 sm:w-full sm:max-w-190 sm:px-8", plain ? "w-full px-4" : "w-120 max-sm:[&_.iso-words]:hidden")
+                  ? cn("shrink-0 max-sm:[&_.iso-words]:hidden sm:w-full sm:max-w-190 sm:px-8", plain ? "w-full px-4" : "w-120")
                   : "px-4"
               }
             />

@@ -7,8 +7,10 @@ import { Keepsake } from "@/components/isoception/illustrations/keepsake";
 import { Quarters } from "@/components/isoception/illustrations/quarters";
 import { Storefront } from "@/components/isoception/illustrations/storefront";
 import { Iphone18Pro } from "@/components/isoception/figures/iphone-18-pro";
+import { IphoneDuo } from "@/components/isoception/figures/iphone-duo";
 import { Wooting80hePlus } from "@/components/isoception/figures/wooting-80he-plus";
 import Iphone18ProNotes from "@/content/figures/iphone-18-pro.mdx";
+import IphoneDuoNotes from "@/content/figures/iphone-duo.mdx";
 import Wooting80hePlusNotes from "@/content/figures/wooting-80he-plus.mdx";
 import AtlasNotes from "@/content/illustrations/atlas.mdx";
 import DepotNotes from "@/content/illustrations/depot.mdx";
@@ -18,6 +20,7 @@ import QuartersNotes from "@/content/illustrations/quarters.mdx";
 import StorefrontNotes from "@/content/illustrations/storefront.mdx";
 import type { Fact } from "@/components/isoception/lib/define-figure";
 import iphone18Pro from "@/components/isoception/lib/figures/iphone-18-pro.figure";
+import iphoneDuo from "@/components/isoception/lib/figures/iphone-duo.fold";
 import wooting80hePlus from "@/components/isoception/lib/figures/wooting-80he-plus.figure";
 import type { SectionId } from "@/content/nav";
 
@@ -25,7 +28,7 @@ export type Item = {
   Art: ComponentType<{ className?: string }>;
   /** How to use it, then the details. `<Measurements />` in it is the table of `facts`. */
   Notes: ComponentType<{ components?: MDXComponents }>;
-  /** Drawn with no callouts, so it reaches the edges of its frame. */
+  /** Shrinks to fit a phone. Without it, a phone shows the figure larger and cut off at the sides. */
   plain?: boolean;
   /** Its name in registry.json, which is what people install. */
   install?: string;
@@ -38,8 +41,16 @@ export const ITEMS: Record<SectionId, Record<string, Item>> = {
     "iphone-18-pro": {
       Art: Iphone18Pro,
       Notes: Iphone18ProNotes,
+      plain: true,
       install: "iphone-18-pro",
       facts: iphone18Pro.facts,
+    },
+    "iphone-duo": {
+      Art: IphoneDuo,
+      Notes: IphoneDuoNotes,
+      plain: true,
+      install: "iphone-duo",
+      facts: iphoneDuo.facts,
     },
     "wooting-80he-plus": {
       Art: Wooting80hePlus,
@@ -69,6 +80,8 @@ export const sourceName = (url: string) =>
     ? "iFixit’s teardown"
     : url.includes("support.apple.com")
       ? "Apple’s manual"
+      : url.includes("apple.com/iphone-duo")
+      ? "Apple’s specs"
       : url.includes("wooting.io")
         ? "Wooting’s specs"
         : url.includes("github.com/WootingKb")
