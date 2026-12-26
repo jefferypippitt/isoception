@@ -16,8 +16,8 @@ export type Mark = { color?: Color; outline?: boolean; rim?: Color } & (
   | { type: "dot"; at: P2; r: number }
   | { type: "path"; d: string }
 );
-/** Something that stands out from a half: a camera, a foot, a dial. `at` and `size` are along the face, `from` and `to` are how far out. */
-export type Raised = { on: "inside" | "outside"; at: P2; size: P2; r?: number | P2; from?: number; to: number; tone?: "plain" | "accent" | "dark"; line?: Color; top?: Mark[] };
+/** Something that stands out from a half: a camera, a foot, a dial. `at` and `size` are along the face, `from` and `to` are how far out. `bevel` rounds its outer edge. */
+export type Raised = { on: "inside" | "outside" | "end"; at: P2; size: P2; r?: number | P2; from?: number; to: number; bevel?: number; tone?: "plain" | "accent" | "dark" | "grey"; line?: Color; top?: Mark[] };
 
 /** One half. `u` counts away from the hinge, `v` along it from the far end to the near one, `w` from the outside to the inside. */
 export type Half = {
@@ -28,6 +28,12 @@ export type Half = {
   /** Its corners: at the free edge, and at the hinge. */
   r: number;
   hingeR?: number;
+  /** How round the edges of its two big faces are: outside, and inside. Less than `r` and `hingeR`. */
+  bevel?: P2;
+  /** Where two shells meet: a line all the way round, this far up from the outside. */
+  seam?: number;
+  /** Cut away under the free edge, so it stands on two legs: from where to where along the edge, how high and how deep, and the corners of the legs. */
+  cut?: { from: number; to: number; high: number; deep: number; r: number };
   /** Marks at [u, v]. */
   inside?: Mark[];
   outside?: Mark[];
@@ -110,6 +116,35 @@ function rounded([u, v]: P2, [w, d]: P2, radius: number | P2 = 0, steps = 8): P2
     ...corner(u + start, v + start, start, 180),
     ...corner(u + w - end, v + end, end, 270),
   ];
+}
+
+/** A half that is cut away under its free edge, seen from above: a U. */
+function legs(h: Half, L: number, steps = 8): P2[] {
+  const { from, to, deep, r } = h.cut!, [a, b, c] = [h.from ?? 0, h.to, h.hingeR ?? 0.3];
+  // each corner: where it is, how round, and the way it is entered and left
+  const corners: [P2, number, P2, P2][] = [
+    [[b, L], h.r, [0, 1], [-1, 0]], [[a, L], c, [-1, 0], [0, -1]], [[a, 0], c, [0, -1], [1, 0]], [[b, 0], h.r, [1, 0], [0, 1]],
+    [[b, from], r, [0, 1], [-1, 0]], [[b - deep, from], 0, [-1, 0], [0, 1]], [[b - deep, to], 0, [0, 1], [1, 0]], [[b, to], r, [1, 0], [0, 1]],
+  ];
+  return corners.flatMap(([[u, v], size, i, o]) => Array.from({ length: size ? steps + 1 : 1 }, (_, k): P2 => {
+    const t = (Math.PI * k) / steps / 2, [s, q] = size ? [size * (1 - Math.sin(t)), size * (1 - Math.cos(t))] : [0, 0];
+    return [u - i[0] * s + o[0] * q, v - i[1] * s + o[1] * q];
+  }));
+}
+
+/** The way each side of a shape faces, and the shape made smaller all round. */
+const facing = (shape: P2[]) => shape.map(([u, v], i): P2 => { const [a, b] = shape[(i + 1) % shape.length], size = Math.hypot(a - u, b - v); return [(b - v) / size, (u - a) / size]; });
+function inset(shape: P2[], by: number): P2[] {
+  const out = facing(shape);
+  return shape.map(([u, v], i) => {
+    const [a, b] = [out[(i + shape.length - 1) % shape.length], out[i]], k = by / (1 + a[0] * b[0] + a[1] * b[1]);
+    return [u - (a[0] + b[0]) * k, v - (a[1] + b[1]) * k];
+  });
+}
+/** From one height to another with round edges: [how high, how far in], from the bottom up. */
+function profile(from: number, to: number, [low, high]: P2, steps = 3): P2[] {
+  const arc = (r: number) => Array.from({ length: r ? steps + 1 : 1 }, (_, i): P2 => { const a = (Math.PI * i) / steps / 2; return [r * (1 - Math.sin(a)), r * (1 - Math.cos(a))]; });
+  return [...arc(low).reverse().map(([h, i]): P2 => [from + h, i]), ...arc(high).map(([h, i]): P2 => [to - h, i])];
 }
 
 function hull(points: P2[]) {
@@ -210,6 +245,42 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
     ]);
   }
 
+  /**
+   * A solid with round edges. `rings` are its outline at each height, `out` is the way each side faces, and `axis` is up.
+   * One that is cut away has an outline that is not simple: `open` draws it side by side, and leaves out the end where it is joined to another.
+   */
+  function loft(rings: P3[][], levels: P2[], out: P3[], axis: P3, look: { tint?: string; edge?: string; face?: string; open?: "low" | "high" } = {}) {
+    const { tint, edge = LINE, face = "var(--_line)", open } = look, n = out.length, sums = (p: P3) => p[0] + p[1] + p[2];
+    const paint = (normal: P3) => (tint ? `color-mix(in srgb,${tint} 45%,${shade(normal)})` : shade(normal));
+    const normal = (k: number, i: number): P3 | undefined => {
+      if (k < 0 || k >= levels.length - 1) return;
+      const up = levels[k + 1][0] - levels[k][0], more = levels[k + 1][1] - levels[k][1], size = Math.hypot(up, more) || 1;
+      return [0, 1, 2].map((d) => (out[i][d] * up + axis[d] * more) / size) as P3;
+    };
+    const seen = (k: number, i: number) => { const v = normal(k, (i + n) % n); return !!v && sums(v) > 1e-3; };
+    const strips = levels.slice(1).flatMap((_, k) => out.flatMap((_, i) => {
+      if (!seen(k, i)) return [];
+      const j = (i + 1) % n, [a, b, c, d] = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]], fill = paint(normal(k, i)!);
+      const ends: [boolean, P3, P3][] = open ? [[!seen(k, i - 1), a, d], [!seen(k, i + 1), b, c], [k === 0 ? open !== "low" : !seen(k - 1, i), a, b], [k === levels.length - 2 ? false : !seen(k + 1, i), d, c]] : [];
+      const border = ends.filter(([on]) => on).map(([, p, q]) => line([flat(p), flat(q)], "")).join("");
+      return [{ far: sums(a) + sums(b) + sums(c) + sums(d), border, shape: path(line([a, b, c, d].map(flat)), { fill, stroke: fill, strokeWidth: 0.8 }) }];
+    }));
+    const up = sums(axis) > 1e-4, last = rings[up ? rings.length - 1 : 0];
+    return el("g", {}, [
+      ...(open ? strips.sort((a, b) => a.far - b.far) : strips).map((s) => s.shape),
+      open !== (up ? "high" : "low") && path(line(last.map(flat)), { fill: paint(up ? axis : (axis.map((c) => -c) as P3)), stroke: face }),
+      path(open ? strips.map((s) => s.border).join("") : line(hull(rings.flat().map(flat))), { stroke: edge }),
+    ]);
+  }
+  type Basis = { at: (u: number, v: number, w: number) => P3; u: P3; v: P3; w: P3 };
+  const basis = (pose: Pose): Basis => ({ at: pose.at, u: [0, ...pose.u], v: [1, 0, 0], w: [0, ...pose.w] });
+  /** The right end of a half, as a face to stand something on. */
+  const ending = (pose: Pose): Basis => ({ at: (u, w, out) => pose.at(u, L + out, w), u: [0, ...pose.u], v: [0, ...pose.w], w: [1, 0, 0] });
+  function round(b: Basis, shape: P2[], from: number, to: number, bevel: P2, look?: Parameters<typeof loft>[4]) {
+    const clean = shape.filter(([u, v], i) => { const [a, c] = shape[(i + 1) % shape.length]; return Math.hypot(a - u, c - v) > 1e-6; }), levels = profile(from, to, bevel);
+    return loft(levels.map(([w, by]) => inset(clean, by).map(([u, v]) => b.at(u, v, w))), levels, facing(clean).map(([u, v]) => [0, 1, 2].map((d) => u * b.u[d] + v * b.v[d]) as P3), b.w, look);
+  }
+
   /** Marks, drawn flat in mm on a face. Neighbours that look the same are one path. */
   function marks(list: Mark[] | undefined, at: (a: number, b: number) => P3) {
     if (!list?.length) return;
@@ -226,13 +297,32 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
     return el("g", { transform: `matrix(${matrix})` }, runs.map(({ d, attrs }) => path(d, attrs)));
   }
 
-  const TONE = { plain: {}, accent: { face: "var(--_soft)", wall: "color-mix(in srgb,var(--_accent) 30%,var(--_side))", edge: "var(--_accent)" }, dark: { face: "var(--_dark)", wall: "var(--_dark2)" } };
+  const TONE = { plain: {}, accent: { face: "var(--_soft)", wall: "color-mix(in srgb,var(--_accent) 30%,var(--_side))", edge: "var(--_accent)" }, dark: { face: "var(--_dark)", wall: "var(--_dark2)" }, grey: { face: "color-mix(in srgb,var(--_edge) 30%,var(--_side))", wall: "color-mix(in srgb,var(--_edge) 40%,var(--_side))" } };
+  const TINT = { plain: undefined, accent: "var(--_accent)", dark: "var(--_dark)", grey: "var(--_edge)" };
   const outline = (h: Half) => rounded([h.from ?? 0, 0], [h.to - (h.from ?? 0), L], [h.hingeR ?? 0.3, h.r]);
+
+  /** The half itself: one block, or a deck on two legs. */
+  function body(h: Half, pose: Pose) {
+    const { bevel = [0, 0], cut } = h, on = basis(pose);
+    if (!cut) return [h.bevel ? round(on, outline(h), 0, h.thick, bevel) : solid(pose, outline(h), 0, h.thick)];
+    return [
+      round(on, legs(h, L), 0, cut.high, [bevel[0], 0], { open: "high" }),
+      round(on, outline(h), cut.high, h.thick, [0, bevel[1]], { open: "low" }),
+      path(line([cut.from - cut.r, cut.to + cut.r].map((v) => flat(pose.at(h.to, v, cut.high))), ""), { stroke: LINE }),
+    ];
+  }
+  function seam(h: Half, pose: Pose) {
+    if (h.seam === undefined) return;
+    const shape = outline(h), out = facing(shape), at = (i: number) => flat(pose.at(...shape[i % shape.length], h.seam!));
+    // a corner with no radius has sides of no length, and those face nowhere
+    return path(shape.map((_, i) => (out[i][1] + out[i][0] * (pose.u[0] + pose.u[1]) > 1e-3 ? line([at(i), at(i + 1)], "") : "")).join(""), { stroke: "var(--_line)" });
+  }
 
   function half(h: Half, pose: Pose, part: string) {
     const inside = towards(pose.w);
     const raised = (on: Raised["on"]) => (h.raised ?? []).filter((r) => r.on === on).flatMap((r) => {
       const w = (n: number) => (on === "inside" ? h.thick + n : -n), tone = TONE[r.tone ?? "plain"];
+      if (on === "end") return [round(ending(pose), rounded(r.at, r.size, r.r), r.from ?? 0, r.to, [0, r.bevel ?? 0], { tint: TINT[r.tone ?? "plain"], face: "var(--_edge)" })];
       return [
         solid(pose, rounded(r.at, r.size, r.r), w(r.from ?? 0), w(r.to), r.line ? { ...tone, edge: `var(--_${r.line})` } : tone),
         inside === (on === "inside") && marks(r.top, (u, v) => pose.at(r.at[0] + u, r.at[1] + v, w(r.to))),
@@ -241,10 +331,12 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
     const screen: Mark[] = f.screen ? [{ type: "rect", at: [0, f.screen.edge], size: [h.to - f.screen.edge, L - 2 * f.screen.edge], r: [0, f.screen.r], color: "page", rim: "edge" }] : [];
     return el("g", { "data-part": part }, [
       ...raised(inside ? "outside" : "inside"),
-      solid(pose, outline(h), 0, h.thick),
+      ...body(h, pose),
+      seam(h, pose),
       marks(h.end, (u, w) => pose.at(u, L, w)),
       towards(pose.u) && marks(h.edge, (v, w) => pose.at(h.to, v, w)),
       inside ? marks([...screen, ...(h.inside ?? [])], (u, v) => pose.at(u, v, h.thick)) : marks(h.outside, (u, v) => pose.at(u, v, 0)),
+      ...raised("end"),
       ...raised(inside ? "inside" : "outside"),
     ]);
   }
@@ -282,16 +374,25 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
   function barrel(lower: Pose, upper: Pose) {
     const { barrel: bar, pivot, gap = 0.3 } = f.hinge;
     if (!bar || !pivot) return;
-    const { still, turning } = f, round = Array.from({ length: 32 }, (_, i): P2 => [Math.cos((i * Math.PI) / 16), Math.sin((i * Math.PI) / 16)]);
-    const start = turning.from ?? 0, arm = Math.min(bar.r, turning.thick * 0.6);
+    const { still, turning } = f, ring = Array.from({ length: 32 }, (_, i): P2 => [Math.cos((i * Math.PI) / 16), Math.sin((i * Math.PI) / 16)]);
+    // the arms meet the lid below its round edge, and never reach into it. The two outer ends are as round as the base
+    const start = turning.from ?? 0, high = turning.thick - (turning.bevel?.[1] ?? 0), soft = still.bevel?.[1] ?? 0, arm = Math.min(bar.r, turning.thick * 0.6);
     const pieces = [
       ...(bar.still ?? []).map((span) => ({ span, lid: false, joint: [[pivot[0] - bar.r, still.thick], [pivot[0] + bar.r, still.thick]].map(([u, w]) => lower.at(u, 0, w)) })),
-      ...(bar.turning ?? []).map((span) => ({ span, lid: true, joint: [turning.thick, turning.thick - arm].map((w) => upper.at(start, 0, w)) })),
+      ...(bar.turning ?? []).map((span) => ({ span, lid: true, joint: [high, turning.thick - arm].map((w) => upper.at(start, 0, w)) })),
     ].sort((a, b) => a.span[0] - b.span[0]);
     const lid = still.thick + gap + turning.thick - pivot[1], [, y0, z0] = upper.at(pivot[0], 0, lid);
     const tint = (normal: P3) => `color-mix(in srgb,var(--_accent) 45%,${shade(normal)})`;
     return el("g", { "data-part": "hinge" }, pieces.flatMap(({ span: [from, to], lid: arms, joint }) => {
-      const side = hull([...round.map(([c, s]): P2 => [y0 + bar.r * c, z0 + bar.r * s]), ...joint.map(([, y, z]): P2 => [y, z])]);
+      const cap = Math.min(0.7, 0.94 - soft / bar.r), disc = (v: number) => path(line(ring.map(([c, s]) => flat([v, y0 + bar.r * cap * c, z0 + bar.r * cap * s]))), { fill: "var(--_accent)" });
+      const ends: P2 = [from < 0.01 ? soft : 0, to > L - 0.01 ? soft : 0];
+      if (!arms && (ends[0] || ends[1])) {
+        // an ear: round on top, straight down to the base, and its foot follows the round edge of the base
+        const levels = profile(from, to, ends), foot = lower.at(0, 0, still.thick)[2], half = ring.slice(0, 17);
+        const side = (by: number): P2[] => [...half.map(([c, s]): P2 => [y0 + (bar.r - by) * c, z0 + (bar.r - by) * s]), [y0 - bar.r + by, foot - by], [y0 + bar.r - by, foot - by]];
+        return [loft(levels.map(([v, by]) => side(by).map(([y, z]): P3 => [v, y, z])), levels, facing(side(0)).map(([y, z]): P3 => [0, y, z]), [1, 0, 0], { tint: "var(--_accent)", edge: "var(--_accent)", face: "color-mix(in srgb,var(--_accent) 60%,var(--_top))" }), disc(to)];
+      }
+      const side = hull([...ring.map(([c, s]): P2 => [y0 + bar.r * c, z0 + bar.r * s]), ...joint.map(([, y, z]): P2 => [y, z])]);
       const at = (v: number, points: P2[]) => points.map(([y, z]) => flat([v, y, z]));
       const [far, near] = [at(from, side), at(to, side)];
       return [
@@ -302,9 +403,9 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
           return path(line([far[i], far[j], near[j], near[i]]), { fill, stroke: fill, strokeWidth: 0.8 });
         }),
         path(line(near), { fill: tint([1, 0, 0]), stroke: "var(--_accent)" }),
-        path(line(at(to, round.map(([c, s]): P2 => [y0 + bar.r * 0.7 * c, z0 + bar.r * 0.7 * s]))), { fill: "var(--_accent)" }),
+        path(line(at(to, ring.map(([c, s]): P2 => [y0 + bar.r * cap * c, z0 + bar.r * cap * s]))), { fill: "var(--_accent)" }),
         path(line(hull([...far, ...near])), { stroke: "var(--_accent)" }),
-        ...(arms ? [path(line([from, to].map((v) => flat(upper.at(start, v, turning.thick))), ""), { stroke: LINE })] : []), // the edge of the lid, where an arm meets it
+        ...(arms ? [path(line([from, to].map((v) => flat(upper.at(start, v, high))), ""), { stroke: LINE })] : []), // the edge of the lid, where an arm meets it
       ];
     }));
   }

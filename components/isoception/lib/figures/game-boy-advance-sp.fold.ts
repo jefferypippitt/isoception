@@ -45,9 +45,18 @@ const cross = ([u, v]: [number, number], size: number, arm: number, high: number
   return [...walls.sort((x, y) => x.far - y.far).map((x) => x.mark), { type: "path", d: `M${at.map((q) => p(q, high)).join("L")}Z`, color: "top", rim: "edge" }];
 };
 
+// how round the edges of the base are. A light wraps over that edge: like the pad, it is drawn flat, where you see it from here
+const EDGE = 1.6;
+const light = (u: number): Mark => {
+  const over = [0, 1, 2, 3].map((i) => { const a = (Math.PI * i) / 6; return [W - EDGE + EDGE * Math.sin(a), EDGE * (1 - Math.cos(a))]; });
+  const edge = [[W - 3, 0], ...over, [W, EDGE + 0.7]].map(([v, down]) => [down, v + down]);
+  const side = (from: number, list: number[][]) => list.map(([du, v]) => `${+(from + du).toFixed(2)} ${+v.toFixed(2)}`).join("L");
+  return { type: "path", d: `M${side(u, edge)}L${side(u + 2.4, [...edge].reverse())}Z`, color: "dark" };
+};
+
 const PAD: [number, number] = [39.9, 19.2], B: [number, number] = [42, 51.6], A: [number, number] = [38.4, 64.4];
 const SELECT: [number, number] = [76, 31], BEGIN: [number, number] = [76, 44.6], LIGHT: [number, number] = [22.4, 39.5];
-const SCREEN: [number, number] = [31.6, (W - facts.screenWidth.value) / 2];
+const SCREEN: [number, number] = [30.1, (W - facts.screenWidth.value) / 2];
 
 const sp = defineFold({
   name: "Game Boy Advance SP",
@@ -56,9 +65,10 @@ const sp = defineFold({
   measure: { length: "width", shut: "depth", thick: "thick", thin: "base" },
   length: W,
 
-  // the half with the buttons. Lines on its sides stop where the corners start to turn
+  // the half with the buttons. It stands on two legs at the front, and the game goes in between them
   still: {
-    to: D, thick: H, r: 6, hingeR: 1,
+    to: D, thick: H, r: 6, hingeR: 2, bevel: [EDGE, EDGE], seam: 9,
+    cut: { from: 8.5, to: W - 8.5, high: 7.6, deep: 10, r: 2.4 },
     inside: [
       dot(...PAD, 12.6, { outline: true, color: "line" }),
       dot(...PAD, 11.4, { outline: true, color: "line" }),
@@ -71,49 +81,42 @@ const sp = defineFold({
       // the speaker
       ...[51.7, 55.6, 59.6, 63.5].flatMap((u) => [32, 35.9, 39.7, 43.6].map((v) => dot(u, v, 0.6, { color: "hole" }))),
       // the power and charging lights
-      box(18, 79, 2.4, 3, 0.4, { color: "dark" }),
-      box(24, 79, 2.4, 3, 0.4, { color: "dark" }),
+      light(18),
+      light(24),
     ],
-    raised: [key(...LIGHT, 1.7, 0.9), key(...B, facts.button.value / 2, 1.4), key(...A, facts.button.value / 2, 1.4), key(...SELECT, 2.1, 1), key(...BEGIN, 2.1, 1)],
+    raised: [
+      // the R button wraps round the back corner
+      { on: "end", at: [-1, 0], size: [8.4, 9.2], r: 1.6, to: 1.3, bevel: 0.9, tone: "grey" },
+      key(...LIGHT, 1.7, 0.9), key(...B, facts.button.value / 2, 1.4), key(...A, facts.button.value / 2, 1.4), key(...SELECT, 2.1, 1), key(...BEGIN, 2.1, 1),
+    ],
     end: [
-      { type: "path", d: `M7.4 9H${D - 6}`, color: "line", outline: true },
-      box(18, H - 1.6, 2.4, 1.6, 0.2, { color: "dark" }),
-      box(24, H - 1.6, 2.4, 1.6, 0.2, { color: "dark" }),
-      box(0, 0.4, 7.4, 8.9, 1.4, { color: "front", rim: "edge" }), // the R button
-      box(49.8, 1.8, 15.6, 8, 1, { color: "side", rim: "edge" }), // the power switch
-      box(52.8, 5, 11, 3, 0.4, { color: "hole" }),
-      box(56.6, 4.8, 4.2, 3.4, 0.4, { color: "top", rim: "edge" }),
-    ],
-    edge: [
-      { type: "path", d: `M6 11H${W - 6}`, color: "line", outline: true },
-      { type: "path", d: "M8.5 0V7.8Q8.5 9.3 10 9.3H72Q73.5 9.3 73.5 7.8V0Z", color: "side", rim: "edge" }, // where the game goes in
-      box(12, 1.6, 58, 5.8, 0.6, { color: "hole" }),
+      box(51.4, 1.9, 16.2, 7.4, 1, { color: "side", rim: "edge" }), // the power switch, which is off: the gap is behind it
+      box(53, 5, 13.2, 3, 0.4, { color: "hole" }),
+      box(56.2, 5, 10, 3, 0.4, { color: "line" }),
+      box(59.4, 4.6, 3.8, 3.8, 0.5, { color: "top", rim: "edge" }),
     ],
   },
 
   // the half with the screen
   turning: {
-    from: START, to: D, thick: LID, r: 6, hingeR: 3,
+    from: START, to: D, thick: LID, r: 6, hingeR: 3, bevel: [2, 1], seam: 3.7,
     inside: [
-      box(22.8, 6.2, 54.8, W - 12.4, 2.6, { outline: true, color: "line" }), // the lip round the glass
-      box(24.2, 7.6, 52, W - 15.2, 1.4, { color: "dark", rim: "edge" }),
+      box(22.3, 6.2, 53.9, W - 12.4, 2.6, { outline: true, color: "line" }), // the lip round the glass
+      box(23.7, 7.6, 51.1, W - 15.2, 1.4, { color: "dark", rim: "edge" }),
       box(...SCREEN, facts.screenHeight.value, facts.screenWidth.value, 0.4, { color: "page", rim: "edge" }),
-      dot(81, 41, 1.9, { color: "front", rim: "edge" }), // five rubber feet, which the lid shuts on
-      dot(80.4, 5, 2.2, { color: "front", rim: "edge" }),
-      dot(80.4, W - 5, 2.2, { color: "front", rim: "edge" }),
-      dot(17.6, 5.6, 2, { color: "front", rim: "edge" }),
-      dot(17.6, W - 5.6, 2, { color: "front", rim: "edge" }),
+      dot(80.2, 41, 1.9, { color: "front", rim: "edge" }), // five rubber feet, which the lid shuts on
+      dot(80.2, 7.2, 2.2, { color: "front", rim: "edge" }),
+      dot(80.2, W - 7.2, 2.2, { color: "front", rim: "edge" }),
+      dot(17.8, 7.2, 2, { color: "front", rim: "edge" }),
+      dot(17.8, W - 7.2, 2, { color: "front", rim: "edge" }),
     ],
     outside: [
-      box(START + 2, 2, D - START - 4, W - 4, 4.4, { color: "line", outline: true }),
       box(75.2, 29.5, 5.6, 23, 2.8, { color: "front", rim: "edge" }), // the badge
     ],
     end: [
-      { type: "path", d: `M${START + 3} 3.7H${D - 6}`, color: "line", outline: true },
       box(18.2, 3.9, 2.8, 1.1, 0.2, { color: "hole" }),
-      box(75.6, 3.9, 2.8, 1.1, 0.2, { color: "hole" }),
+      box(76.3, 3.9, 2.8, 1.1, 0.2, { color: "hole" }),
     ],
-    edge: [{ type: "path", d: `M6 3.7H${W - 6}`, color: "line", outline: true }],
   },
 
   // three pieces stand up from the base, and the two between them are part of the lid

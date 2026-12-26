@@ -36,7 +36,10 @@ Read the example closest to it first: `examples/flip-phone.fold.ts` (a screen th
 | `still`, `turning` | the two halves: `to` (how far it reaches from the hinge), `thick`, `r`, and `from` if it starts further out |
 | …`inside`, `outside` | marks at `[u, v]` |
 | …`end`, `edge` | marks on the right end at `[u, w]`, and on the free edge at `[v, w]` |
-| …`raised` | what stands out: cameras, a dial. `at` and `size` along the face, `from` and `to` mm out from it. Write them from the bottom up |
+| …`raised` | what stands out: cameras, a dial. `at` and `size` along the face, `from` and `to` mm out from it. Write them from the bottom up. With `on: 'end'` it stands on the right end, at `[u, w]`, and may reach 2 mm past it: a shoulder button. `bevel` rounds that one, and `tone: 'grey'` sets it apart |
+| …`bevel` | how round the edges of the two big faces are, `[outside, inside]`, no more than the smallest corner. Few real devices have sharp ones. A round hinge gets round ends from it too |
+| …`seam` | how far up the two shells meet: a line all the way round |
+| …`cut` | on the `still` half: cut away under the free edge, so it stands on two legs and you see the table between them |
 | `screen` | one screen over both halves: its border, its corners, and how far the bend reaches |
 | `hinge` | for a bending screen: `gap` or `path`, `spine` (its back) and `caps` (its ends, on the border). For a lid: `pivot` (the middle of the round bar), `gap` and `barrel` |
 | `rest` | degrees open in the first picture, and with reduced motion. About 100 looks natural |
@@ -65,7 +68,13 @@ It goes on the hinge itself: `caps`, `spine` and `barrel` take it by themselves.
 node <skill>/scripts/fold.ts components/isoception/lib/figures/acme-fold.fold.ts --preview <temp folder>/acme-fold.html
 ```
 
-Fix every error and warning, then look at each pose in light and dark, and watch the loop at the end of the page twice. Watch the hinge the second time: nothing may jump in front of something else or flicker, and each piece has to stay with its half. Check it against `references/check.md`. Run it again without `--preview` to write the component to `figures/`, and `fold.ts` and `fold-figure.ts` to `lib/`. It needs React and no packages.
+Fix every error and warning, then look at each pose in light and dark, and watch the loop at the end of the page twice. Watch the hinge the second time: each piece has to stay with its half. Then go through `references/check.md`. It starts with a script that tests every angle for flicker and lays a photo on the drawing:
+
+```bash
+node <skill>/scripts/look.ts components/isoception/lib/figures/acme-fold.fold.ts -o <temp folder>/look --photo <temp folder>/open.jpg --face still.inside --corners "…"
+```
+
+If it flickers, open `flicker.png`. A part that jumps in front of another usually reaches into it: check the hinge's `pivot`, `gap` and `barrel`, and where the lid starts. Run it again without `--preview` to write the component to `figures/`, and `fold.ts` and `fold-figure.ts` to `lib/`. It needs React and no packages.
 
 ```tsx
 <AcmeFold className="w-full max-w-3xl" />
@@ -80,6 +89,7 @@ Fix every error and warning, then look at each pose in light and dark, and watch
 |---|---|
 | "it stalls", "it stops" | a step with `rest` half way: take it out, or give the one before it `rest: 0` |
 | "faster", "slower" | `move` in every step, by the same amount |
+| "make it static", "stop it moving" | on one page: `angle` on the component there, such as `angle={145}`, or `angle={0}` for shut. Everywhere: `steps: []`, and it stays open at `rest`. If they didn't say which and more than one page uses it, ask |
 | "stay open longer" | `rest` on the open step |
 | "don't turn it over" | take out the steps with `turn`, and the one that brings it back |
 | "the wrong way round" | swap `still` and `turning`, then count `v` from the other end |

@@ -11,10 +11,12 @@ An illustration, whose source is not a `.figure` file, is changed by `<skill>/il
 | they say | change |
 |---|---|
 | "make it blue", "use our colour" | the accent: see "Changing the accent" below |
+| "remove the accent", "no green" | a grey for the accent: see "Changing the accent" below. The words and lines stay: that is `plain.md` |
 | "highlight the camera" | `tone: 'accent'` on that part and off the old one, and `brief.about` |
 | "no callouts", "take the words off" | go to `plain.md` |
 | "just the measurements", "too many labels" | `brief.labels`, or `label: false` on a part |
-| "stop it moving", "slower", "open it on scroll" | `brief.motion`: see "Changing how it moves" below |
+| "make it static", "stop it moving" | `brief.motion: 'none'`. One that folds: the same words in `fold.md` |
+| "slower", "open it on scroll" | `brief.motion`: see "Changing how it moves" below |
 | "open it on hover", "show the names when I point" | `motion: 'live'`: see "Changing how it moves" below |
 | "make it interactive", "the keys go down on hover", "let me turn the knob" | go to `touch.md` |
 | "make the keys click", "add sound" | go to `audio.md` |
@@ -46,6 +48,8 @@ A site can set one accent for every figure, and it wins over the figure's own. L
 - **There:** unless they already said which, ask one question: **this figure, or the whole site?** If `--iso-accent` points at another variable, follow it to where the colour is written, and say what else uses it (buttons, focus rings).
   - **This figure:** set `accent` and `ownAccent: true`, then render.
   - **The whole site:** change the colour where it is written, light and dark. Figures follow without a new render, except any with `ownAccent: true`: name those.
+
+**No accent at all:** set `accent: ['#878b96', '#7c808b']`, the grey of the outlines, so the part it was on looks like the rest. If the site has an `--iso-accent`, that still wins: ask the same question. For this figure only, a `.figure.ts` takes `ownAccent: true`, and a `.fold.ts` has no such field, so set `style={{ '--iso-accent': 'var(--_edge)' }}` on its component where the page uses it.
 
 Given one colour, choose a lighter shade of it for dark mode and say so. Then look at a page that shows the figure, not only the preview: the preview doesn't load the site's CSS.
 

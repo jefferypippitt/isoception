@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Every example draws clean, and the mistakes agents make are caught. Run after changing anything in scripts, examples or templates.
-import { readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { component, figure, load, type Options, preview, shared, spaceOf } from './figure.ts';
 import type { Brief, Fig, Key, Part } from './types.ts';
 import { fileURLToPath } from 'node:url';
@@ -105,7 +107,7 @@ const near = (a: number[], b: number[]) => a.length === 6 && a.every((n, i) => M
 ok(drawn.some((m) => near(nums(place.onTop(8)), m)), 'space: the glass is where it is drawn'); ok(drawn.some((m) => near(nums(place.onFront(148, 7)), m)), 'space: so is the port');
 const plug = place.barY(36, 4, [8, 2], [148, 160], 1); ok(/^M[\d. L-]+Z$/.test(plug.all) && /^M[\d. L-]+Z$/.test(plug.face), 'space: a plug'); ok(!/: Point|: number|type /.test(spaceOf(front, false).replace(/\/\/.*|\/\*\*.*/g, '')), 'space without types');
 // what folds: the examples are clean in every pose, and the mistakes are caught
-const { check, componentOf, preview: foldPage, svgOf } = await import('./fold.ts'), { loopOf, playAt, poseAt, turningAt } = await import('../templates/fold.ts');
+const { check, componentOf, preview: foldPage, svgOf, text } = await import('./fold.ts'), { cssOf, drawFold, loopOf, playAt, poseAt, turningAt, viewOf } = await import('../templates/fold.ts');
 type Fold = import('../templates/fold.ts').Fold;
 for (const n of readdirSync(dir).filter((q) => q.includes('.fold.'))) {
   const f = await load<Fold>(fileURLToPath(new URL(n, dir))), issues = check(f);
@@ -133,6 +135,32 @@ ok(/from "\.\.\/lib\/fold-figure"/.test(componentOf('acme', { lib: '../lib', fro
 const layers = (f: Fold, a: number) => [...svgOf(f, a).matchAll(/data-part="(still|turning|hinge)"/g)].map((m) => m[1]).join();
 for (let a = 1; a <= lid.limit!; a++) if (Math.abs(a - 135) > 1) ok(layers(lid, a) === layers(lid, a - 1), `the lid and its hinge swap places at ${a} degrees`);
 ok(wrong(to(lid, { turning: { ...lid.turning, from: 4 } }), /starts inside the hinge/) && wrong(to(lid, { hinge: { ...lid.hinge, barrel: { r: 2.6, still: [[34, 60]], turning: [[50, 80]] } } }), /run into each other/), 'a hinge that can not be built');
+// round edges, a block on its end, and two legs to stand on
+const soft = to(lid, {
+  still: { ...lid.still, hingeR: 2, bevel: [1.5, 1.5], seam: lid.still.thick / 2, cut: { from: 40, to: lid.length - 40, high: 4, deep: 12, r: 2 }, raised: [...(lid.still.raised ?? []), { on: 'end', at: [-1, 1], size: [9, 5], r: 1, to: 1.2, bevel: 0.6, tone: 'grey' }] },
+  turning: { ...lid.turning, hingeR: 2, bevel: [1, 1] },
+});
+const legsOf = (f: Fold) => svgOf(f, 90).match(/<g data-part="still">[^]*?(?=<g data-part)/)?.[0] ?? '';
+ok(!check(soft).some((i) => i.level === 'error') && legsOf(soft).length > legsOf(lid).length && !/NaN/.test(svgOf(soft, 90)), `a soft lid on legs: ${check(soft).map((i) => i.m).join('; ')}`);
+ok(wrong(to(soft, { still: { ...soft.still, bevel: [9, 9] } }), /how round its edges are/) && wrong(to(soft, { still: { ...soft.still, cut: { ...soft.still.cut!, deep: 1 } } }), /leaves two legs/), 'edges and legs that can not be built');
+// with no steps it stays still, open at `rest`
+const calm = to(lid, { steps: [] });
+ok(!check(calm).some((i) => i.level === 'error') && loopOf(calm) === 0 && poseAt(calm, 5000).open === calm.rest, 'a static one that folds');
+// a photo is laid on the face it is of, the right way up
+const { alone, browser, cornersOf, run, SEEN, suspects, testPage } = await import('./look.ts'), cube = base({ parts: [{ id: 'a', at: [0, 0, 0], size: [40, 30, 10] }] });
+const turns = (c: number[][]) => c.reduce((s, [x, y], i) => { const [p, q] = c[(i + 1) % 4]; return s + x * q - p * y; }, 0) > 0; // clockwise on a screen: not a mirror image
+for (const face of ['top', 'front', 'side', 'a.top']) ok(turns(cornersOf(cube, face)), `${face} is mirrored`);
+for (const face of ['still.inside', 'still.end', 'still.edge', 'turning.inside', 'turning.outside', 'turning.end', 'turning.edge']) ok(turns(cornersOf(lid, face)), `${face} is mirrored`);
+const [tl, tr, , bl] = cornersOf(cube, 'front'); ok(tl[0] < tr[0] && tl[1] < bl[1] && tl[0] === bl[0], 'front: its top left');
+// the flicker test finds nothing in the examples, and finds a hinge that jumps in front of its lid
+const exe = browser();
+if (!exe) console.log('no browser here: the flicker test itself was not tried');
+else {
+  const tmp = mkdtempSync(join(tmpdir(), 'isoception-test-')), hingeOf = /<g data-part="hinge">.*?<\/g>/, one = drawFold(lid, 60).map(text).join(''), pin = one.match(hingeOf)?.[0] ?? '';
+  const jumped = [{ open: 60, turn: 0, a: one, b: one.replace(pin, '') + pin }], found = async (n: string, f: Fold, pairs: typeof jumped) => { const file = join(tmp, `${n}.html`), { width, height } = viewOf(f); writeFileSync(file, testPage(pairs, cssOf(f), alone(f), [width, height])); return (JSON.parse(await run(exe, file)) as { size: number }[]).filter((j) => j.size >= SEEN).length; };
+  const [a, b, d, c] = await Promise.all([found('flip', flip, suspects(flip)), found('lid', lid, suspects(lid)), found('soft', soft, suspects(soft)), found('jumped', lid, jumped)]); rmSync(tmp, { recursive: true, force: true });
+  ok(!a && !b, 'an example flickers'); ok(!d, 'round edges flicker'); ok(pin && c === 1, 'a hinge that jumps to the front is not found');
+}
 // one folder in a project: what a page imports, and beside it what that is made from
 const { home, outOf, toLib } = await import('./home.ts'), at = 'components/isoception';
 ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && outOf(`${at}/lib/figures/acme.fold.ts`) === `${at}/figures/acme.tsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');

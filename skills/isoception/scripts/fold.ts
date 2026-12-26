@@ -17,7 +17,7 @@ type Issue = { level: 'error' | 'warn'; m: string };
 const STATUS = ['official', 'reported', 'given', 'estimated'], NEAR = 0.051, show = (n: number) => String(+n.toFixed(2));
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const NAMES: Record<string, string> = { className: 'class', strokeWidth: 'stroke-width' };
-const text = ({ tag, attrs, children = [] }: Shape): string => `<${tag}${Object.entries(attrs).map(([k, v]) => ` ${NAMES[k] ?? k}="${esc(String(v))}"`).join('')}>${children.map(text).join('')}</${tag}>`;
+export const text = ({ tag, attrs, children = [] }: Shape): string => `<${tag}${Object.entries(attrs).map(([k, v]) => ` ${NAMES[k] ?? k}="${esc(String(v))}"`).join('')}>${children.map(text).join('')}</${tag}>`;
 /** One pose, as it would be on a page. */
 export function svgOf(f: Fold, open: number, turn = 0) {
   const { width, height } = viewOf(f);
@@ -31,6 +31,13 @@ export function check(f: Fold): Issue[] {
   if (!f.name) fail('it has no name');
   if (!still || !turning || !hinge || !(length > 0)) { fail('it needs a length, a still half, a turning half and a hinge'); return issues; }
   for (const [who, h] of [['still', still], ['turning', turning]] as const) if (![h.to, h.thick, h.r].every(Number.isFinite) || h.to <= (h.from ?? 0) || h.thick <= 0) fail(`${who}: "to", "thick" and "r" are numbers in mm, and it has to have a size`);
+  for (const [who, h] of [['still', still], ['turning', turning]] as const) {
+    const { bevel, cut, thick } = h, least = Math.min(h.r, h.hingeR ?? 0.3);
+    if (bevel && (bevel.length !== 2 || bevel.some((n) => !(n >= 0)) || Math.max(...bevel) > least + NEAR || bevel[0] + bevel[1] > thick)) fail(`${who}.bevel is how round its edges are, [outside, inside]: no more than its smallest corner, which is ${show(least)}`);
+    if (h.seam !== undefined && !(h.seam > 0 && h.seam < thick)) fail(`${who}.seam is how far up it runs: between 0 and ${show(thick)}`);
+    if (cut && !(cut.from >= h.r + cut.r && cut.to <= length - h.r - cut.r && cut.to - cut.from > 2 * cut.r && cut.high > 0 && cut.high < thick && cut.deep >= cut.high && cut.deep < h.to - (h.from ?? 0))) fail(`${who}.cut leaves two legs: start and stop ${show(h.r + cut.r)} mm or more from the ends, stay lower than ${show(thick)}, and go at least as deep as it is high`);
+    if (cut && who === 'turning') fail('only the half that lies still can stand on legs');
+  }
   if (hinge.path && (hinge.path.at.length !== 10 || hinge.path.at.some((p) => p.length !== 2 || !p.every(Number.isFinite)))) fail('hinge.path needs ten places: at 0, 10, 20 … 90 degrees');
   if (hinge.path && hinge.pivot) fail('hinge has a path and a pivot: a lid has a pivot, a bending screen has a path');
   if (!hinge.pivot && Math.abs(still.thick - turning.thick) > NEAR) fail(`the halves are ${show(still.thick)} and ${show(turning.thick)} mm thick: for that, the lid needs a "pivot"`);
@@ -88,7 +95,7 @@ export function check(f: Fold): Issue[] {
       if (lo[0] < -NEAR || lo[1] < -NEAR || hi[0] > a + NEAR || hi[1] > b + NEAR) fail(`${who}.${face}[${i}] runs off its face, which is ${show(a)} × ${show(b)} mm`);
       if (m.color === 'accent' && screen && face === 'inside' && (hi[0] - lo[0]) * (hi[1] - lo[1]) > 60) warn(`${who}.inside[${i}] is a patch of accent on the screen: put it on the part itself`);
     }
-    for (const [i, p] of (h.raised ?? []).entries()) { count++; if (p.at.some((n) => n < -NEAR) || p.at[0] + p.size[0] > h.to + NEAR || p.at[1] + p.size[1] > length + NEAR) fail(`${who}.raised[${i}] hangs over the edge`); }
+    for (const [i, p] of (h.raised ?? []).entries()) { count++; const side = p.on === 'end', over = side ? 2 : NEAR; if (p.at.some((n) => n < -over) || p.at[0] + p.size[0] > h.to + over || p.at[1] + p.size[1] > (side ? h.thick : length) + over) fail(`${who}.raised[${i}] hangs over the edge`); }
     if (!(h.end?.length || h.edge?.length) && !(hinge.pivot && who === 'turning')) warn(`${who}: its sides are blank. Look for its ports, buttons and seams`);
     if (!h.outside?.length && !h.raised?.some((r) => r.on === 'outside') && who === 'turning') warn('turning: its outside is blank, and that is what you see when it is shut');
   }

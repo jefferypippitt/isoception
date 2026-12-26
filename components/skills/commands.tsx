@@ -7,7 +7,6 @@ import { Iphone18ProInside } from "@/components/isoception/figures/iphone-18-pro
 import { Iphone18ProFrontBody, Iphone18ProFrontRoot } from "@/components/isoception/figures/iphone-18-pro-front";
 import { cellClass, Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
-import { Charger } from "@/components/skills/charger";
 import { HomeScreen } from "@/components/skills/home-screen";
 import { typeClass } from "@/lib/type-scale";
 import { cn } from "@/lib/utils";
@@ -15,6 +14,10 @@ import { cn } from "@/lib/utils";
 // these only load once their card is picked
 const IphoneDuo = dynamic(
   () => import("@/components/isoception/figures/iphone-duo").then((mod) => mod.IphoneDuo),
+  { ssr: false }
+);
+const GameBoyAdvanceSp = dynamic(
+  () => import("@/components/isoception/figures/game-boy-advance-sp").then((mod) => mod.GameBoyAdvanceSp),
   { ssr: false }
 );
 const Keyboard = dynamic(
@@ -41,7 +44,7 @@ const COMMANDS = [
   },
   {
     command: "edit",
-    does: "Add a home screen, or a cable.",
+    does: "Add a cable, remove the accent, or make it static.",
   },
   {
     command: "touch",
@@ -68,10 +71,12 @@ export function Commands() {
   const [keyboard, setKeyboard] = useState(false);
   // it moves for as long as it is there, so it goes once it has faded out
   const [duo, setDuo] = useState(false);
+  const [gameBoy, setGameBoy] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
 
   const exploded = command === "exploded",
-    turned = command === "animate" || command === "edit",
+    turned = command === "animate",
+    edited = command === "edit",
     touched = command === "touch" || command === "audio",
     folded = command === "fold",
     illustrated = command === "illustrate";
@@ -85,6 +90,7 @@ export function Commands() {
     setCommand(next);
     if (next === "touch" || next === "audio") setKeyboard(true);
     if (next === "fold") setDuo(true);
+    if (next === "edit") setGameBoy(true);
     setOpen(next === "exploded");
     // beside the commands it is already in view
     if (matchMedia("(min-width: 64rem)").matches) return;
@@ -148,17 +154,17 @@ export function Commands() {
             }}
             // together, it has nothing to name
             part={exploded ? undefined : null}
-            aria-hidden={turned || touched || folded || illustrated}
+            aria-hidden={turned || edited || touched || folded || illustrated}
             // Every callout shows once there is room. On a phone, tapping a part names it.
             className={cn(
               "w-full sm:[&_.iso-label]:hidden max-sm:[&_.iso-words]:hidden",
               fade,
-              (turned || touched || folded || illustrated) && "invisible opacity-0"
+              (turned || edited || touched || folded || illustrated) && "invisible opacity-0"
             )}
           />
           {/* the same phone at the same size, so its outline lands on the other one's */}
           <Iphone18ProFrontRoot
-            aria-label={`iPhone 18 Pro, screen up, with ${command === "animate" ? "a weather widget running on it" : "its apps on the home screen and a charging cable plugged in"}`}
+            aria-label="iPhone 18 Pro, screen up, with a weather widget running on it"
             aria-hidden={!turned}
             className={cn(
               "pointer-events-none absolute top-[28.135%] left-[23.591%] w-[54.496%] overflow-visible",
@@ -167,8 +173,7 @@ export function Commands() {
             )}
           >
             <Iphone18ProFrontBody />
-            <HomeScreen shown={turned} weather={command === "animate"} charging={command === "edit"} />
-            <Charger shown={command === "edit"} />
+            <HomeScreen shown={turned} weather={turned} />
           </Iphone18ProFrontRoot>
         </div>
         <div
@@ -190,6 +195,23 @@ export function Commands() {
           )}
         >
           {duo && <IphoneDuo className="w-full max-w-[min(42.5rem,calc((100cqh-1.5rem)*1.224))]" />}
+        </div>
+        <div
+          aria-hidden={!edited}
+          className={cn(
+            "pointer-events-none absolute inset-0 flex items-center justify-center p-4",
+            fade,
+            !edited && "invisible opacity-0"
+          )}
+        >
+          {/* held at one angle, with the grey of its outlines for an accent */}
+          {gameBoy && (
+            <GameBoyAdvanceSp
+              angle={145}
+              aria-label="Game Boy Advance SP, open and still, with no accent"
+              className="w-full max-w-[min(38rem,calc((100cqh-1.5rem)*1.079))] [--iso-accent:var(--_edge)]"
+            />
+          )}
         </div>
         <div
           role="img"

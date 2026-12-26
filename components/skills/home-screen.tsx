@@ -161,7 +161,7 @@ export function HomeScreen({
 }: {
   shown: boolean;
   weather: boolean;
-  charging: boolean;
+  charging?: boolean;
 }) {
   const id = useId();
   return (

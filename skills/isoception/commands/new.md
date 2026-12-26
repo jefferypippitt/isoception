@@ -38,9 +38,9 @@ Stop and ask only if the overall size can't be found, or two good sources disagr
 node <skill>/scripts/figure.ts components/isoception/lib/figures/acme-one.figure.ts --preview <temp folder>/acme-one.html
 ```
 
-Fix every error and warning, then look at the preview beside a photo of the product. Go again when:
+Fix every error and warning, then compare it with a photo of the product: `references/check.md` has the script for that. Go again when:
 
-- something in `references/check.md` isn't right. Read it now: these are what people send a figure back for
+- something in `references/check.md` isn't right. Do it now: these are what people send a figure back for
 - someone who owns one wouldn't recognise it
 - a part is the wrong shape, on the wrong side, or missing
 - a large face other than a screen is blank, or a leader crosses the part the figure is about
