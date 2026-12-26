@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Limitations | Isoception",
-  description: "The drawings are only as good as the AI model that makes them.",
+  description: "The same Game Boy Color, drawn by Sonnet 5.6 and by Opus 5.6 with the same prompt.",
 };
 
 const DRAWINGS = [
@@ -27,8 +27,8 @@ export default function LimitationsPage() {
           Limitations
         </h1>
         <p className={cn(typeClass("body"), "max-w-xl text-muted-foreground")}>
-          Your agent’s model does the drawing, so the better the model, the better your figures and
-          illustrations. Use the strongest frontier model you have.
+          Your agent’s model does the drawing, so use the strongest one you have to get more detailed
+          figures and illustrations.
         </p>
       </Section>
 

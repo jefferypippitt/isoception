@@ -44,9 +44,9 @@ ok(alike([['x', on('plate')], ['y', on('plate', 'standard')], ['z', on('plate', 
   put('one.ts', scene('low')); put('two.ts', `import { writeFileSync } from 'node:fs'; writeFileSync(new URL('./ran', import.meta.url), ''); ${scene('low')}`); put('three.ts', scene('high'));
   const out = spawnSync(process.execPath, [fileURLToPath(new URL('./illustrate.ts', import.meta.url)), join(box, 'one.ts')], { encoding: 'utf8' }).stdout;
   ok(/two\.ts both stand on "track"/.test(out) && !/three\.ts/.test(out), `the scenes beside it are compared: ${out}`); ok(!existsSync(join(box, 'ran')), 'a scene beside it is read, never run'); rmSync(box, { recursive: true }); }
-// words and icons are for interface, not for a drawing
+// a drawing has no words and no icons
 const worded = { objects: [{ ...a, top: [{ type: 'text', text: 'Hi', at: [2, 10] }, { type: 'icon', icon: 'bell', at: [20, 20], size: 12 }] }] };
-ok(says(worded, /piece of text/) && says(worded, /1 icon:/) && !says({ ...worded, interface: true }, /piece of text|1 icon:/), 'words and icons in a drawing');
+ok(says(worded, /piece of text/) && says(worded, /1 icon:/), 'words and icons in a drawing');
 // stages: a pose stays until it is changed, the loop closes, and what can't be followed is caught
 const three = [{ name: 'One', secs: 2 }, { name: 'Two', secs: 2 }, { name: 'Three', secs: 2 }], told = (stages: object, more: Scene = {}) => ({ stages: three, still: 'Three', ...more, objects: [{ ...a, front: [{ type: 'text', text: 'Hi', at: [2, 9], during: 'Two' }], stages }, b].map((q, i) => ({ ...q, at: [i * 60, 0, 0] })) });
 const tale = draw(told({ Two: { z: 9 }, Three: { z: 20 }, One: {} })); ok(/ 6s /.test(tale.svg) && !/>(One|Two|Three)</.test(tale.svg) && !tale.issues.some((i) => /jumps|stage/.test(i.m)), `a loop in stages: ${tale.issues.map((i) => i.m).join('; ')}`);
@@ -65,16 +65,4 @@ ok(!lit.issues.some((i) => /logo|Acme/.test(i.m)) && new Set(ids).size === ids.l
 ok(!/prefers-color-scheme/.test(draw({ dark: 'class', objects: [{ ...a, top: [{ type: 'logo', logo: mark, at: [2, 2], size: 20 }] }] }).svg), 'a logo on a site that only knows .dark');
 ok(!/class="il-dark"/.test(tiles({ title: 'One', light: mark.dark }).svg), 'a logo with one version'); ok(tiles({}).issues.some((i) => /logo\.ts/.test(i.m)), 'a logo that is not one'); ok(tiles(mark, 2).issues.some((i) => /too small/.test(i.m)), 'a logo too small to know');
 const comp = react('acme', { ...mark, dark: mark.light }); ok(/AcmeMark\(/.test(comp) && /AcmeMarkDark\(/.test(comp) && /acme-g\\"/.test(comp) && /url\(#acme-dark-g\)/.test(comp) && !/url\(#g\)/.test(comp), 'a logo as components, light and dark with ids of their own');
-// interfaces: every kind has its page and its code, the code follows the guardrails, and what breaks them is caught
-const { KINDS, checkPiece, checkPage } = await import('./check-interface.ts'), { readFileSync } = await import('node:fs'), at = (p: string) => readFileSync(new URL(`../interface/${p}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-const guide = at('index.md'), finds = (code: string, re: RegExp) => checkPiece(code).errors.some((e) => re.test(e));
-for (const kind of Object.keys(KINDS)) { const code = at(`starters/${kind}.tsx`), { errors } = checkPiece(code), kept = errors.filter((e) => !/STARTER|starter says|has no copy/.test(e));
-  ok(!kept.length, `${kind} starter: ${kept.join('; ')}`); ok(finds(code, /STARTER/) && finds(code, /has no copy/), `${kind}: a starter as it is`); ok(at(`kinds/${kind}.md`).includes(`starters/${kind}.tsx`) && at(`kinds/${kind}.md`).includes(`Fade: \`${KINDS[kind]}\``) && guide.includes(`kinds/${kind}.md`), `${kind}: its page`); }
-const good = '// Section: Paid on time. Always.\n// Kind: checklist\n<Stage fade="none"><p className="text-sm">Hi</p></Stage>', swap = (to: string) => good.replace('text-sm', to);
-ok(!checkPiece(good).errors.length, 'a good piece passes');
-const breaks: [to: string, says: RegExp][] = [['blur-sm', /blur/], ['mask-t-from-80%', /fade of its own/], ['bg-linear-to-r', /gradient/], ['rotate-3', /tilt/], ['text-2xl', /text size/], ['text-[11px]', /text size/]];
-for (const [to, re] of breaks) ok(finds(swap(to), re), `interface: ${to}`);
-ok(finds(good.replace('Hi', '🔒'), /emoji/) && finds(good + "\nimport { Lock } from 'lucide-react'", /icon library/) && finds(good.replace('"none"', '"bottom"'), /fade is/) && finds(good.replace('checklist', 'padlock'), /not a kind/), 'interface: emoji, icons, fades and kinds');
-const set = (...kinds: string[]) => checkPage(kinds.map((kind) => ({ name: kind, kind, fade: KINDS[kind], moves: false })));
-ok(!set('feed', 'checklist', 'thread').length && set('menu', 'menu').length === 1 && set('feed', 'terminal').length === 1 && set('feed', 'alert', 'thread').length === 1, 'interface: pieces of one page');
 console.log(bad ? `illustrations: ${bad} failed` : 'illustrations: all passed'); if (bad) process.exitCode = 1;

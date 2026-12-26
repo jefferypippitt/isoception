@@ -15,7 +15,8 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "Isoception",
-  description: "Built with Fluid Functionalism.",
+  description: 
+    "Isometric figures of real devices and illustrations for your website, drawn by your coding agent.",
 };
 
 export default function RootLayout({

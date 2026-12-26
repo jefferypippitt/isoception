@@ -4,7 +4,7 @@ import type { Accent, Art, Face, Issue, Item, Key, Mark, Move, Moving, Place, Po
 
 /** A scene as it comes in. What is in `objects` is checked before it is drawn. */
 export type Scene = {
-  section?: { title?: string; description?: string }; page?: string; base?: string; camera?: string; interface?: boolean;
+  section?: { title?: string; description?: string }; page?: string; base?: string; camera?: string;
   width?: number; height?: number; pad?: number; scale?: number; maxScale?: number; origin?: Vec; fade?: string | string[];
   stages?: { name: string; secs?: number }[]; loop?: number; still?: string | number; motion?: string;
   accent?: Accent; onAccent?: string; label?: string; dark?: string; objects?: readonly unknown[];
@@ -358,8 +358,8 @@ export function draw(scene: Scene, { accent, background, static: frozen = scene.
   // 7. art direction, as numbers
   if (!accented.size && !items.some((o) => o.pulse)) warn('nothing carries the accent: pick the one part the title is about');
   if (accented.size > 3) warn(`${accented.size} kinds of accented part (${[...accented].join(', ')}): keep it to the one idea, 3 at most. Parts whose id is the same up to a "[" are one kind`);
-  if (!scene.interface && words) warn(`${words} ${words > 1 ? 'pieces' : 'piece'} of text: the copy beside the drawing says it already. Draw a picture people know without it: commands/new.md, step 2`);
-  if (!scene.interface && icons) warn(`${icons} ${icons > 1 ? 'icons' : 'icon'}: it names a thing and does nothing. Draw a picture people know: commands/new.md, step 2`);
+  if (words) warn(`${words} ${words > 1 ? 'pieces' : 'piece'} of text: the copy beside the drawing says it already. Draw a picture people know without it: commands/new.md, step 2`);
+  if (icons) warn(`${icons} ${icons > 1 ? 'icons' : 'icon'}: it names a thing and does nothing. Draw a picture people know: commands/new.md, step 2`);
   if (words > 28) warn(`${words} pieces of text: the section already has a title, cut to what the picture needs`);
   if (world.length && world.length < 8) warn(`${world.length} solids: too bare to look made. Slice it, stack it, frame its faces or repeat what there would really be many of`);
   if (K < 0.6) warn(`drawn at ${f(K)} scale: too much in the frame, or too large a scene`);

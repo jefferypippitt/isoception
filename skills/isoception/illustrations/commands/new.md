@@ -1,7 +1,5 @@
 # new: draw a section
 
-This is for a drawing. For a real piece of the product, read `interface/index.md`. Not sure which? `index.md`, "Which look?".
-
 ## 1. Read the page
 
 - Find the sections: the files or page the user named, else the landing page's components. For each one take the exact title, the description, and the size of the space the art goes in. With only pasted copy, use that.
@@ -10,7 +8,7 @@ This is for a drawing. For a real piece of the product, read `interface/index.md
 
 ## 2. Decide what to show
 
-Drawn or interface is settled in `index.md`, "Which look?". For what is drawn, write one line per section before drawing any of them:
+Write one line per section before drawing any of them:
 
 > **claim** (what changes for the reader) → **picture** → **event** (the verb, as one movement) → **accent** (the one part the title is about) → **base** → **camera**
 

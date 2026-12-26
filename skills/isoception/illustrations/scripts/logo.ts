@@ -3,7 +3,7 @@
  *   node logo.ts github vercel                      save these, with their light and dark versions
  *   node logo.ts --search git                       list what there is
  *   node logo.ts --file mark.svg [dark.svg] --name acme     the user's own
- *   --react      as React components, for a page or an interface 
+ *   --react      as React components, for the page itself
  *   --wordmark   the logo with its name written out     -o dir   where to save (components/isoception/lib/logos)
  * Each one becomes <name>.ts, to import in a scene. Nothing is fetched when the scene is drawn.
  */

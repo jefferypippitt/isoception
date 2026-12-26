@@ -35,23 +35,12 @@ For a section that names real products ("Connect GitHub, Slack and Figma"), or w
 - **Three to nine**, or the same one on each candidate when it's one model or product being compared. More is a wall of logos, not a picture.
 - **Check it on dark.** The script says which have one version. A black one disappears on a dark tile: look for a version with `--search`, or ask for a file.
 
-## In an interface
+## On the page itself
 
-Steps 1 and 3 count here too. The rest is simpler, since a piece of interface is a component:
+For a logo in the page, outside a drawing, save it as a component. Steps 1 and 3 count here too:
 
 ```bash
 node <skill>/illustrations/scripts/logo.ts slack github --react
 ```
 
-Each becomes `components/isoception/lib/logos/<name>.tsx`, with `SlackMark` in it, and `GithubMarkDark` too if there is a version for dark. `--file` works here as well, and `-o` saves somewhere else. Then, with `logo` from the kit:
-
-```tsx
-const Slack = logo(SlackMark);
-const Github = logo(GithubMark, GithubMarkDark);
-// on a tile of 40 in a message, or alone at 20 in a row
-<Slack className="size-6" />
-```
-
-## On the page itself
-
-The same components do. With no kit in the project, show `GithubMark` and `GithubMarkDark` yourself, one for each theme.
+Each becomes `components/isoception/lib/logos/<name>.tsx`, with `SlackMark` in it, and `GithubMarkDark` too if there is a version for dark. Show the one that fits the theme. `--file` works here as well, and `-o` saves somewhere else.

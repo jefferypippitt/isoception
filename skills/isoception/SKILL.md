@@ -1,6 +1,6 @@
 ---
 name: isoception
-description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations show what a section of a web page says, from its own title and description, as an isometric drawing, or as a real piece of the product's interface, such as an alert, a log, a terminal, a menu or a price calculator. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "touch", "edit", "measure", "refresh", "illustrate"), or types /isoception.
+description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations show what a section of a web page says, from its own title and description, as a small isometric scene that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "touch", "edit", "measure", "refresh", "illustrate"), or types /isoception.
 ---
 
 # isoception
@@ -39,7 +39,7 @@ components/isoception/
     figures/        acme-one.figure.ts          what each one is drawn from
     illustrations/  regions.ts
     logos/          github.ts
-    …               what they share: define-figure.ts, define-illustration.ts, live-figure.ts, touch-figure.ts, kit.tsx, use-clock.ts
+    …               what they share: define-figure.ts, define-illustration.ts, live-figure.ts, touch-figure.ts
 ```
 
 - **A page imports from the first two folders only.** `lib/` is for drawing it again, so it stays in the project.
