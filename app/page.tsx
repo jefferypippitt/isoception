@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChromeLogo } from "@/components/chrome-logo/chrome-logo";
+import { PageFade } from "@/components/layout/page-fade";
 import { Section } from "@/components/layout/section";
 import { AgentAvatars } from "@/components/sections/agent-avatars";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ export default function Page() {
   const { size } = useSizeContext();
 
   return (
-    <>
+    <PageFade>
       <Section className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
         <h1 className="sr-only">Isoception</h1>
         {/* the margins cancel the room it leaves to tilt, so the cube meets the container edge */}
@@ -41,6 +42,6 @@ export default function Page() {
       <Section flush fill className="relative min-h-105">
         <IphoneViewport />
       </Section>
-    </>
+    </PageFade>
   );
 }

@@ -18,7 +18,7 @@ export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 bg-background">
+    <header className="sticky top-0 z-40 bg-background [view-transition-name:site-header]">
       <Container className="flex h-14 border-b items-center justify-between gap-2 sm:gap-4">
         {/* the negative margins cancel the padding, so the labels meet the container edges */}
         <Button

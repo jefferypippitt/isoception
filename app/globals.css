@@ -1005,3 +1005,31 @@
   --iso-font: var(--font-sans);
   --iso-page: var(--background);
 }
+
+/* Going from page to page: see components/layout/page-fade.tsx */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.page) {
+  animation-duration: 200ms;
+}
+/* everything around the page changes at once */
+::view-transition-old(root), ::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(root), ::view-transition-new(site-header) {
+  animation: none;
+}
+/* a page that is scrolled goes under the navbar */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+}

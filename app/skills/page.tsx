@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFade } from "@/components/layout/page-fade";
 import { Section } from "@/components/layout/section";
 import { Commands } from "@/components/skills/commands";
 import { InputCopy } from "@/components/ui/input-copy";
@@ -16,7 +17,7 @@ const INSTALL = "npx skills add jefferypippitt/isoception";
 
 export default function SkillsPage() {
   return (
-    <>
+    <PageFade>
       <Section className="flex flex-col items-center gap-5 py-8 text-center sm:py-12 lg:py-[clamp(2.5rem,8svh,6rem)]">
         <h1
           className={cn(typeClass("display"), "text-balance text-foreground")}
@@ -28,6 +29,6 @@ export default function SkillsPage() {
       </Section>
 
       <Commands />
-    </>
+    </PageFade>
   );
 }

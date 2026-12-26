@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GameBoyColorOpus } from "@/components/isoception/figures/game-boy-color-opus";
 import { GameBoyColorSonnet } from "@/components/isoception/figures/game-boy-color-sonnet";
+import { PageFade } from "@/components/layout/page-fade";
 import { Section } from "@/components/layout/section";
 import { fontWeights } from "@/lib/font-weight";
 import { typeClass } from "@/lib/type-scale";
@@ -18,7 +19,7 @@ const DRAWINGS = [
 
 export default function LimitationsPage() {
   return (
-    <>
+    <PageFade>
       <Section className="flex flex-col gap-2">
         <h1
           className={cn(typeClass("display"), "text-foreground")}
@@ -41,10 +42,7 @@ export default function LimitationsPage() {
             </div>
           ))}
         </div>
-        <p className={cn(typeClass("body"), "border-t px-4 py-3 text-center text-muted-foreground sm:px-6")}>
-          The same prompt and the same skill, one run each. Neither drawing was touched up.
-        </p>
       </Section>
-    </>
+    </PageFade>
   );
 }

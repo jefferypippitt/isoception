@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Band } from "@/components/gallery/band";
 import { OnThisPage } from "@/components/gallery/on-this-page";
 import { Pager } from "@/components/gallery/pager";
+import { PageFade } from "@/components/layout/page-fade";
 import { InputCopy } from "@/components/ui/input-copy";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ITEMS, installCommand, sizeOf, sourceName } from "@/content/items";
@@ -45,55 +46,57 @@ export async function GalleryPage({ section, slug }: { section: SectionId; slug:
   const markdown = `/${section}/${slug}.md`;
 
   return (
-    <div className="flex flex-1">
-      <article className="min-w-0 flex-1">
-        <Band className="flex items-start justify-between gap-6">
-          <div className="flex flex-col gap-2">
-            <h1
-              className={cn(typeClass("display"), "text-foreground")}
-              style={{ fontVariationSettings: fontWeights.semibold }}
-            >
-              {title}
-            </h1>
-            <p className={cn(typeClass("body"), "max-w-xl text-muted-foreground")}>{blurb}</p>
-            {/* on a wide screen this is in the panel */}
-            <a href={markdown} className={cn(typeClass("body"), linkClass, "w-fit xl:hidden")}>
-              Open as Markdown
-            </a>
-          </div>
-          <Pager section={section} previous={entries[at - 1]} next={entries[at + 1]} />
-        </Band>
-        <Band flush id="preview" className="flex scroll-mt-14 justify-center overflow-clip py-10">
-          <Art
-            className={
-              section === "figures"
-                ? cn("shrink-0 sm:w-full sm:max-w-190 sm:px-8", plain ? "w-full px-4" : "w-120 max-sm:[&_.iso-words]:hidden")
-                : "px-4"
-            }
-          />
-        </Band>
-        {install && (
-          <Band id="install" className="scroll-mt-14 py-6 sm:py-6">
-            <InputCopy
-              value={installCommand(install)}
-              label="Add it to your project"
-              variant="button"
-              className="w-full max-w-2xl"
+    <PageFade>
+      <div className="flex flex-1">
+        <article className="min-w-0 flex-1">
+          <Band className="flex items-start justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <h1
+                className={cn(typeClass("display"), "text-foreground")}
+                style={{ fontVariationSettings: fontWeights.semibold }}
+              >
+                {title}
+              </h1>
+              <p className={cn(typeClass("body"), "max-w-xl text-muted-foreground")}>{blurb}</p>
+              {/* on a wide screen this is in the panel */}
+              <a href={markdown} className={cn(typeClass("body"), linkClass, "w-fit xl:hidden")}>
+                Open as Markdown
+              </a>
+            </div>
+            <Pager section={section} previous={entries[at - 1]} next={entries[at + 1]} />
+          </Band>
+          <Band flush id="preview" className="flex scroll-mt-14 justify-center overflow-clip py-10">
+            <Art
+              className={
+                section === "figures"
+                  ? cn("shrink-0 sm:w-full sm:max-w-190 sm:px-8", plain ? "w-full px-4" : "w-120 max-sm:[&_.iso-words]:hidden")
+                  : "px-4"
+              }
             />
           </Band>
-        )}
-        <Band className="border-b-0">
-          {/* An empty float as tall as the screen hangs from the last heading, so a link to it can bring it to the top.
-              11rem is the navbar and the gap above the heading, plus the padding and footer below. */}
-          <div className="typeset flow-root max-w-2xl xl:[&>h2:last-of-type]:before:float-left xl:[&>h2:last-of-type]:before:h-[calc(100svh-11rem)] xl:[&>h2:last-of-type]:before:content-['']">
-            <Notes components={{ Measurements: () => facts && <div className="not-typeset"><Measurements facts={facts} /></div> }} />
-          </div>
-        </Band>
-      </article>
-      <aside className="w-60 shrink-0 border-l border-border max-xl:hidden">
-        <OnThisPage headings={headings} markdown={markdown} />
-      </aside>
-    </div>
+          {install && (
+            <Band id="install" className="scroll-mt-14 py-6 sm:py-6">
+              <InputCopy
+                value={installCommand(install)}
+                label="Add it to your project"
+                variant="button"
+                className="w-full max-w-2xl"
+              />
+            </Band>
+          )}
+          <Band className="border-b-0">
+            {/* An empty float as tall as the screen hangs from the last heading, so a link to it can bring it to the top.
+                11rem is the navbar and the gap above the heading, plus the padding and footer below. */}
+            <div className="typeset flow-root max-w-2xl xl:[&>h2:last-of-type]:before:float-left xl:[&>h2:last-of-type]:before:h-[calc(100svh-11rem)] xl:[&>h2:last-of-type]:before:content-['']">
+              <Notes components={{ Measurements: () => facts && <div className="not-typeset"><Measurements facts={facts} /></div> }} />
+            </div>
+          </Band>
+        </article>
+        <aside className="w-60 shrink-0 border-l border-border max-xl:hidden">
+          <OnThisPage headings={headings} markdown={markdown} />
+        </aside>
+      </div>
+    </PageFade>
   );
 }
 
