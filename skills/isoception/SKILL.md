@@ -1,6 +1,6 @@
 ---
 name: isoception
-description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations show what a section of a web page says, from its own title and description, as a small isometric scene that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "touch", "edit", "measure", "refresh", "illustrate"), or types /isoception.
+description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations show what a section of a web page says, from its own title and description, as a small isometric scene that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
 ---
 
 # isoception
@@ -20,6 +20,7 @@ Take the first word after `/isoception`, or work it out from what the user said.
 | `plain` | the device alone, with no callouts | `commands/plain.md` |
 | `animate` | add something that moves to a still figure, such as a live weather widget on the screen, or a charger that plugs in | `commands/animate.md` |
 | `touch` | make it usable: keys that go down under the pointer, a knob that turns | `commands/touch.md` |
+| `audio` | give a `touch` figure sound: keys that click, a knob that ticks | `commands/audio.md` |
 | `edit` | change a figure that exists: a part, a colour, a label, the size, what is on its screen, or how it moves (still, looping, on scroll) | `commands/edit.md` |
 | `measure` | add, remove or correct dimensions | `commands/measure.md` |
 | `refresh` | check the numbers again, or move it to a newer model | `commands/refresh.md` |
@@ -39,7 +40,7 @@ components/isoception/
     figures/        acme-one.figure.ts          what each one is drawn from
     illustrations/  regions.ts
     logos/          github.ts
-    …               what they share: define-figure.ts, define-illustration.ts, live-figure.ts, touch-figure.ts
+    …               what they share: define-figure.ts, define-illustration.ts, live-figure.ts, touch-figure.ts, audio-figure.ts
 ```
 
 - **A page imports from the first two folders only.** `lib/` is for drawing it again, so it stays in the project.

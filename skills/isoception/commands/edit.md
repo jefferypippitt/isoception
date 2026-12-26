@@ -17,6 +17,7 @@ An illustration, whose source is not a `.figure` file, is changed by `<skill>/il
 | "stop it moving", "slower", "open it on scroll" | `brief.motion`: see "Changing how it moves" below |
 | "open it on hover", "show the names when I point" | `motion: 'live'`: see "Changing how it moves" below |
 | "make it interactive", "the keys go down on hover", "let me turn the knob" | go to `touch.md` |
+| "make the keys click", "add sound" | go to `audio.md` |
 | "add a home screen", "put our app on it", "show it with a charger" | `space: true`, then a component of your own: `references/scene.md` |
 | "add a widget to the screen", "make the light blink" | go to `animate.md` |
 | "only on this page", "when I click the battery", "without the labels here" | nothing in the figure: use its parts on that page (`references/figure.md`, "The component") |

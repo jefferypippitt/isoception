@@ -5,6 +5,7 @@
  *   node figure.ts phone.figure.ts --preview p.html     a page to look at: light, dark, and every number with its source
  *   --view closed|exploded  --labels none|dimensions|parts|both  --motion none|loop|scroll|live|touch     try another answer without editing the file
  *   --accent "#5EA500,#9AE600"                           light and dark
+ *   --audio                                            also write what gives a "touch" figure its sound
  * Prints every problem it finds. Exits 1 on an error, and writes nothing.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -201,7 +202,7 @@ export function figure(fig: Fig, opt: Options = {}): Made {
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-const FILES = { live: 'live-figure', touch: 'touch-figure', space: 'space' };
+const FILES = { live: 'live-figure', touch: 'touch-figure', audio: 'audio-figure', space: 'space' };
 /** The files a component made of parts needs. One that is already there is left as it is. */
 export function shared(name: keyof typeof FILES, ts: boolean) {
   const code = readFileSync(new URL(`../templates/${FILES[name]}.ts`, import.meta.url), 'utf8').replace(/\r/g, '');
@@ -220,11 +221,11 @@ export function preview(fig: Fig, { svg, issues, brief }: Pick<Made, 'svg' | 'is
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const files: string[] = [], opt: Options & { brief: Partial<Brief>; out?: string; preview?: string } = { brief: {} }, args = process.argv.slice(2);
+  const files: string[] = [], opt: Options & { brief: Partial<Brief>; out?: string; preview?: string; audio?: boolean } = { brief: {} }, args = process.argv.slice(2);
   const usage: () => never = () => { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\*\n/, '').replace(/^ \* ?/gm, '')); process.exit(2); };
   for (let i = 0; i < args.length; i++) {
     const a = args[i], next = () => args[++i] ?? usage();
-    if (a === '-o') opt.out = next(); else if (a === '--preview') opt.preview = next(); else if (['--view', '--labels', '--motion'].includes(a)) opt.brief[a.slice(2) as 'view' | 'labels' | 'motion'] = next();
+    if (a === '-o') opt.out = next(); else if (a === '--preview') opt.preview = next(); else if (a === '--audio') opt.audio = true; else if (['--view', '--labels', '--motion'].includes(a)) opt.brief[a.slice(2) as 'view' | 'labels' | 'motion'] = next();
     else if (a === '--accent') { const c = next().split(/,(?![^(]*\))/); opt.accent = c.length > 1 ? c : c[0]; } else if (a.startsWith('-')) usage(); else files.push(a);
   }
   if (files.length !== 1) usage();
@@ -255,6 +256,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     else if (ext === '.svg' && made.brief.motion === 'live') { console.error('a live figure has to be a component: write .tsx or .jsx, or give the .svg another motion'); process.exitCode = 2; }
     else if (out && ext === '.svg') save(out, made.svg); else if (out) { console.error(`cannot write ${ext || 'that'}: use .tsx, .jsx or .svg`); process.exitCode = 2; }
+  }
+  if (opt.audio && !bad && !(opt.preview && !opt.out)) {
+    if (made.brief.motion !== 'touch') { console.error('--audio is for a figure with motion "touch": this one has nothing to press'); process.exitCode = 2; }
+    else if (!split) { console.error('sound needs a component: write .tsx or .jsx'); process.exitCode = 2; }
+    else beside(near(`${FILES.audio}.${ts ? 'ts' : 'js'}`), shared('audio', ts));
   }
   if (bad) process.exitCode = 1;
 }

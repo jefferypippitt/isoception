@@ -91,11 +91,14 @@ ok(knobbed.code.includes('<g data-part="keys" aria-hidden="true"') && !/data-par
 ok(knobbed.code.split('var(--_level').length === 3, 'a light for each dot');
 ok(!/iso-key|iso-turns|--_level/.test(made(board(), { labels: 'none', motion: 'none' }).code), 'still when it is not touch');
 ok(says(base(board({ r: 2 })), /only a round part/, touchy) && says(base(board({ lights: 'k1' })), /no dots/, touchy) && says(base(), /nothing answers/, touchy), 'a knob that can not work');
+// audio listens for what a touch figure draws, so the names have to agree
+const heard = shared('audio', true);
+ok(heard.includes('".iso-key"') && keyed.code.includes('className="iso-key"') && ['role: "slider"', '"aria-valuenow"', '"aria-valuetext"', 'lights off'].every((t) => shared('touch', true).includes(t)) && ['[role=slider]', 'aria-valuenow', 'aria-valuetext', 'lights off'].every((t) => heard.includes(t)), 'audio finds the keys and the knob');
 // two parts that are each partly in front of the other
 const hook = made({ parts: [{ id: 'a', name: 'A', at: [0, 0, 0], size: [40, 10, 10], facts: { x: 'w' } }, { id: 'b', name: 'B', at: [0, 10, 0], size: [10, 10, 10] }, { id: 'a2', of: 'a', at: [0, 20, 0], size: [40, 10, 10] }] });
 ok(/mask id=\{`\$\{id\}-cut-1`\}/.test(hook.code) && /:not\(:has\(\[data-part=[ab]\]\)\) \.iso-cut-1\{mask:none\}/.test(hook.code), 'parts that interlock');
 ok(component(figure(base()), { file: '3d-box', from: 'x' }).code.includes('export function Figure3dBox('), 'a file name that starts with a number');
-for (const lib of [[shared('live', true), shared('live', false)], [shared('touch', true), shared('touch', false)]]) ok(lib.every((t) => t.startsWith('"use client"')) && !/ChangeReason|: string|<\{|interface |\bas /.test(lib[1].replace(/\/\/.*/g, '')), 'the shared files, with and without types');
+for (const lib of [[shared('live', true), shared('live', false)], [shared('touch', true), shared('touch', false)], [shared('audio', true), shared('audio', false)]]) ok(lib.every((t) => t.startsWith('"use client"')) && !/ChangeReason|: string|<\{|interface |\bas /.test(lib[1].replace(/\/\/.*/g, '')), 'the shared files, with and without types');
 // the positions written for `space` are the ones it was drawn with
 const front = figure(await load<Fig>(fileURLToPath(new URL('phone-front.figure.ts', dir)))), place = await import(`data:text/javascript,${encodeURIComponent(spaceOf(front, false))}`);
 const near = (a: number[], b: number[]) => a.length === 6 && a.every((n, i) => Math.abs(n - b[i]) < 0.02), nums = (t: string) => (t.match(/-?[\d.]+/g) ?? []).map(Number), drawn = [...front.svg.matchAll(/matrix\(([^)]+)\)/g)].map((m) => nums(m[1]));

@@ -29,6 +29,10 @@ People can drag the knob around, press it to switch its lights, or reach it with
 
 `value` runs from 0 to 100. `defaultValue` and `defaultLit` only set where it starts.
 
+## Sound
+
+It is silent. If they want to hear the keys, go on to `audio.md`.
+
 ## Try it
 
 In the preview the keys work and the knob doesn't, since that page has no React. On the real page:

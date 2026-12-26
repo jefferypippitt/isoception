@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 // a big drawing, so it only loads once its card is picked
 const Keyboard = dynamic(
-  () => import("@/components/isoception/figures/wooting-80he-plus").then((mod) => mod.Wooting80hePlus),
+  () => import("@/components/skills/keyboard").then((mod) => mod.Keyboard),
   { ssr: false }
 );
 
@@ -40,6 +40,10 @@ const COMMANDS = [
     does: "Press the keys, turn the knob.",
   },
   {
+    command: "audio",
+    does: "Hear the keys and the knob.",
+  },
+  {
     command: "illustrate",
     does: "Art for a section of your page.",
   },
@@ -58,7 +62,7 @@ export function Commands() {
 
   const exploded = command === "exploded",
     turned = command === "animate" || command === "edit",
-    touched = command === "touch",
+    touched = command === "touch" || command === "audio",
     illustrated = command === "illustrate";
   const fade = cn(
     "transition-[opacity,visibility] duration-300 motion-reduce:transition-none",
@@ -68,7 +72,7 @@ export function Commands() {
   const pick = (next: Command) => {
     setClosing(open && next !== "exploded");
     setCommand(next);
-    if (next === "touch") setKeyboard(true);
+    if (next === "touch" || next === "audio") setKeyboard(true);
     setOpen(next === "exploded");
     // beside the commands it is already in view
     if (matchMedia("(min-width: 64rem)").matches) return;
@@ -92,7 +96,7 @@ export function Commands() {
             className={cn(
               cellClass,
               typeClass("body"),
-              "flex cursor-pointer flex-col gap-0.5 text-left transition-colors duration-80 outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset aria-pressed:bg-active justify-center max-sm:items-center max-sm:px-1 max-sm:py-3 sm:py-3 lg:py-1.5"
+              "flex cursor-pointer flex-col gap-0.5 text-left transition-colors duration-80 outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset aria-pressed:bg-active justify-center max-lg:last:col-span-3 max-sm:items-center max-sm:px-1 max-sm:py-3 sm:py-3 lg:py-1.5"
             )}
           >
             <span className="font-mono text-foreground">
@@ -162,7 +166,7 @@ export function Commands() {
             !touched && "invisible opacity-0"
           )}
         >
-          {keyboard && <Keyboard className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.557))]" />}
+          {keyboard && <Keyboard audio={command === "audio"} className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.557))]" />}
         </div>
         <div
           role="img"
