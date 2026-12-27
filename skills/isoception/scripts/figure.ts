@@ -10,9 +10,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { draw, textW } from './draw.ts';
-import { outOf, toLib } from './home.ts';
+import { outOf, started, toLib } from './home.ts';
 import { live } from './live.ts';
 import { load, missingTypes, newer, typesOf } from './load.ts';
 import { type Made, parts as inParts, pascal } from './parts.ts';
@@ -220,7 +219,7 @@ export function preview(fig: Fig, { svg, issues, brief }: Pick<Made, 'svg' | 'is
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(fig.name)}</title><style>body{margin:0;font:14px/1.5 ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}main div{padding:32px;display:grid;place-items:center}.dark{background:#0a0a0a}section{padding:24px 32px;max-width:900px}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:16px}td{padding:6px 16px 6px 0;border-top:1px solid #e5e5e5}li{margin:4px 0}</style><section><h1>${esc(fig.name)}</h1>${esc(Object.entries(brief ?? {}).map(([k, v]) => `${k}: ${v}`).join(' · '))}</section><main><div class="light">${copy('light')}</div><div class="dark">${copy('dark')}</div></main><section>${issues.length ? `<ul>${issues.map((i) => `<li>${i.level}: ${esc(i.m)}</li>`).join('')}</ul>` : ''}<table>${Object.entries(fig.facts ?? {}).map(row).join('')}</table></section>${brief?.motion === 'live' ? `<script>${live.toString()};document.querySelectorAll('main>div').forEach(live)</script>` : ''}`;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (started(import.meta.url)) {
   const files: string[] = [], opt: Options & { brief: Partial<Brief>; out?: string; preview?: string; audio?: boolean } = { brief: {} }, args = process.argv.slice(2);
   const usage: () => never = () => { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\*\n/, '').replace(/^ \* ?/gm, '')); process.exit(2); };
   for (let i = 0; i < args.length; i++) {

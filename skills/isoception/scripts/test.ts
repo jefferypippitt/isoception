@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Every example draws clean, and the mistakes agents make are caught. Run after changing anything in scripts, examples or templates.
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { component, figure, load, type Options, preview, shared, spaceOf } from './figure.ts';
@@ -11,6 +12,13 @@ let bad = 0; const ok = (c: unknown, m: string) => { if (!c) { bad++; console.lo
 const top = readFileSync(new URL('../SKILL.md', import.meta.url), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)?.[1].split(/\r?\n/) ?? [], meta = new Map(top.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
 ok(meta.get('name') === 'isoception' && meta.get('description'), 'SKILL.md needs a name and a description at the top');
 for (const [k, v] of meta) { ok(!/:(\s|$)|\s#/.test(v) && !/^["'&*!|>%@`#{}[\],?-]/.test(v), `SKILL.md: "${k}" has a character that breaks installing it, such as a colon`); ok(v.length <= 1024, `SKILL.md: "${k}" is longer than 1024 characters`); }
+// installers link to the skill from a project: every script has to run from there too, and with nothing to do it says how to use it
+{
+  const own = mkdtempSync(join(tmpdir(), 'iso-link-')), link = join(own, 'isoception'); symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link, 'junction');
+  for (const s of ['scripts/figure.ts', 'scripts/fold.ts', 'scripts/look.ts', 'illustrations/scripts/draw.ts', 'illustrations/scripts/logo.ts']) { let said = ''; try { said = execFileSync(process.execPath, [join(link, s)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { said = String((e as { stdout?: string }).stdout ?? ''); } ok(said.trim(), `${s} does nothing when the skill is a link`); }
+  // only the link goes, never what it points to
+  try { unlinkSync(link); } catch { rmdirSync(link); } rmdirSync(own);
+}
 const dir = new URL('../examples/', import.meta.url);
 for (const n of readdirSync(dir).filter((q) => q.includes('.figure.'))) {
   const fig = await load<Fig>(fileURLToPath(new URL(n, dir)));

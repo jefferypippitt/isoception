@@ -7,10 +7,9 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cssOf, drawFold, type Fact, type Fold, loopOf, type Mark, poseAt, type Shape, shutSize, turningAt, viewOf } from '../templates/fold.ts';
 import { componentName, shared } from './figure.ts';
-import { outOf, toLib } from './home.ts';
+import { outOf, started, toLib } from './home.ts';
 import { load, missingTypes, typesOf } from './load.ts';
 
 type Issue = { level: 'error' | 'warn'; m: string };
@@ -128,7 +127,7 @@ export function preview(f: Fold, issues: Issue[]) {
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(f.name)}</title><style>${cssOf(f)}\nbody{margin:0;font:14px/1.5 ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}figure{margin:0;padding:20px;color:#777}g[hidden]{display:none}.dark{background:#0a0a0a}section{padding:24px 32px;max-width:900px}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:16px}td{padding:6px 16px 6px 0;border-top:1px solid #e5e5e5}</style><section><h1>${esc(f.name)}</h1></section>${cells('light')}${cells('dark')}${film}<section>${issues.length ? `<ul>${issues.map((i) => `<li>${i.level}: ${esc(i.m)}</li>`).join('')}</ul>` : ''}<table>${Object.entries(f.facts).map(row).join('')}</table></section>`;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (started(import.meta.url)) {
   const usage: () => never = () => { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\r?\n\/\*\*\r?\n/, '').replace(/^ \* ?/gm, '')); process.exit(2); };
   const args = process.argv.slice(2), files: string[] = []; let look: string | undefined, to: string | undefined;
   for (let i = 0; i < args.length; i++) { const a = args[i], next = () => args[++i] ?? usage(); if (a === '-o') to = next(); else if (a === '--preview') look = next(); else if (a.startsWith('-')) usage(); else files.push(a); }

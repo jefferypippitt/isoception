@@ -15,10 +15,11 @@ import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { cssOf, drawFold, type Fold, slug, turningAt, viewOf } from '../templates/fold.ts';
 import { figure } from './figure.ts';
 import { check, svgOf, text } from './fold.ts';
+import { started } from './home.ts';
 import { load } from './load.ts';
 import type { Fig } from './types.ts';
 
@@ -153,7 +154,7 @@ export async function run(exe: string, file: string, shot?: { to: string; height
   } finally { try { rmSync(own, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* the browser is still closing: the system clears its temporary folder */ } }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (started(import.meta.url)) {
   const usage: (m?: string) => never = (m) => { console.log(m ?? readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\r?\n\/\*\*\r?\n/, '').replace(/^ \* ?/gm, '')); process.exit(2); };
   const args = process.argv.slice(2), files: string[] = [], photos: Photo[] = []; let dir = '';
   for (let i = 0; i < args.length; i++) {

@@ -14,7 +14,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { toLib } from '../../scripts/home.ts';
+import { started, toLib } from '../../scripts/home.ts';
 import { load, newer } from '../../scripts/load.ts';
 import { browser } from '../../scripts/look.ts';
 import { frame, LOOKS, styles, type Illustration, type Look } from '../templates/illustration.ts';
@@ -137,4 +137,4 @@ async function main(args: string[]) {
     for (const [png, job] of jobs) console.log((await job) ? `wrote ${join(opt.dir, png)}` : `no picture of ${png}: no browser was found. Open the live page yourself`);
   }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main(process.argv.slice(2)).catch((e: Error) => { console.error(e.message); process.exitCode = 1; });
+if (started(import.meta.url)) await main(process.argv.slice(2)).catch((e: Error) => { console.error(e.message); process.exitCode = 1; });

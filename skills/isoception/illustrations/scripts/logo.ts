@@ -9,8 +9,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { home } from '../../scripts/home.ts';
+import { home, started } from '../../scripts/home.ts';
 import { typesOf } from '../../scripts/load.ts';
 import type { Art, Logo } from '../templates/illustration.ts';
 
@@ -84,4 +83,4 @@ async function main(args: string[]) {
     } catch (e) { console.error(`${name}: ${(e as Error).message}`); process.exitCode = 1; }
   }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main(process.argv.slice(2)).catch((e: Error) => { console.error(e.message); process.exitCode = 1; });
+if (started(import.meta.url)) await main(process.argv.slice(2)).catch((e: Error) => { console.error(e.message); process.exitCode = 1; });
