@@ -13,6 +13,7 @@ import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { draw, textW } from './draw.ts';
 import { outOf, started, toLib } from './home.ts';
 import { live } from './live.ts';
+import { allowed, onlyShapes, SHUT } from './allowed.ts';
 import { load, missingTypes, newer, typesOf } from './load.ts';
 import { type Made, parts as inParts, pascal } from './parts.ts';
 import type { Accent, Axis, Brief, Fact, Fig, Issue, Item, Key, Mark, Part, Pose, Thing, Vec } from './types.ts';
@@ -216,12 +217,12 @@ export const component = (made: Made, { file, from, ts = true, lib = '.' }: { fi
 export function preview(fig: Fig, { svg, issues, brief }: Pick<Made, 'svg' | 'issues' | 'brief'>) {
   const copy = (m: string) => svg.replace(/\biso[a-z0-9]{4,8}(?=["\s{\-).:;g[]|$)/g, (id) => id + m[0]);
   const row = ([k, q]: [string, Fact]) => `<tr><td>${esc(q.name ?? k)}</td><td>${q.status === 'estimated' ? '≈ ' : ''}${show(q.value)} mm</td><td>${esc(q.status)}</td><td>${/^https?:\/\//.test(q.source ?? '') ? `<a href="${esc(q.source)}">${esc(new URL(q.source!).hostname)}</a>` : esc(q.why ?? q.source ?? 'you')}</td></tr>`;
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(fig.name)}</title><style>body{margin:0;font:14px/1.5 ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}main div{padding:32px;display:grid;place-items:center}.dark{background:#0a0a0a}section{padding:24px 32px;max-width:900px}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:16px}td{padding:6px 16px 6px 0;border-top:1px solid #e5e5e5}li{margin:4px 0}</style><section><h1>${esc(fig.name)}</h1>${esc(Object.entries(brief ?? {}).map(([k, v]) => `${k}: ${v}`).join(' · '))}</section><main><div class="light">${copy('light')}</div><div class="dark">${copy('dark')}</div></main><section>${issues.length ? `<ul>${issues.map((i) => `<li>${i.level}: ${esc(i.m)}</li>`).join('')}</ul>` : ''}<table>${Object.entries(fig.facts ?? {}).map(row).join('')}</table></section>${brief?.motion === 'live' ? `<script>${live.toString()};document.querySelectorAll('main>div').forEach(live)</script>` : ''}`;
+  return `<!doctype html><meta charset="utf-8">${SHUT}<meta name="viewport" content="width=device-width"><title>${esc(fig.name)}</title><style>body{margin:0;font:14px/1.5 ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}main div{padding:32px;display:grid;place-items:center}.dark{background:#0a0a0a}section{padding:24px 32px;max-width:900px}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:16px}td{padding:6px 16px 6px 0;border-top:1px solid #e5e5e5}li{margin:4px 0}</style><section><h1>${esc(fig.name)}</h1>${esc(Object.entries(brief ?? {}).map(([k, v]) => `${k}: ${v}`).join(' · '))}</section><main><div class="light">${copy('light')}</div><div class="dark">${copy('dark')}</div></main><section>${issues.length ? `<ul>${issues.map((i) => `<li>${i.level}: ${esc(i.m)}</li>`).join('')}</ul>` : ''}<table>${Object.entries(fig.facts ?? {}).map(row).join('')}</table></section>${brief?.motion === 'live' ? `<script>${live.toString()};document.querySelectorAll('main>div').forEach(live)</script>` : ''}`;
 }
 
 if (started(import.meta.url)) {
   const files: string[] = [], opt: Options & { brief: Partial<Brief>; out?: string; preview?: string; audio?: boolean } = { brief: {} }, args = process.argv.slice(2);
-  const usage: () => never = () => { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\*\n/, '').replace(/^ \* ?/gm, '')); process.exit(2); };
+  const usage: () => never = () => { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\r?\n\/\*\*\r?\n/, '').replace(/^ \* ?/gm, '')); process.exit(2); };
   for (let i = 0; i < args.length; i++) {
     const a = args[i], next = () => args[++i] ?? usage();
     if (a === '-o') opt.out = next(); else if (a === '--preview') opt.preview = next(); else if (a === '--audio') opt.audio = true; else if (['--view', '--labels', '--motion'].includes(a)) opt.brief[a.slice(2) as 'view' | 'labels' | 'motion'] = next();
@@ -234,10 +235,13 @@ if (started(import.meta.url)) {
   const src = files[0], types = missingTypes(src, 'define-figure');
   let fig: Fig;
   try {
-    if (types) save(types, typesOf('define-figure'));
+    allowed(src); if (types) save(types, typesOf('define-figure'));
     fig = await load<Fig>(src); if (!fig?.parts) throw new Error(/\.fold\./.test(src) ? 'this one folds: draw it with fold.ts' : 'it has no figure as its default export');
   } catch (error) { console.error(`${basename(src)}: ${(error as Error).message}`); process.exit(1); }
+  // the file may name its component, but not send it out of the project
+  if (!opt.out && fig.out && /^(\.\.|[\\/]|\w:)/.test(relative(process.cwd(), resolve(fig.out)))) { console.error(`${basename(src)}: "out" is outside of this project: ${fig.out}`); process.exit(1); }
   const made = figure(fig, opt), out = opt.out ?? fig.out ?? outOf(src), ext = out ? extname(out) : '', jsx = ext === '.tsx' || ext === '.jsx', ts = ext === '.tsx', lib = out ? toLib(out) : '.', near = (name: string) => join(dirname(out ?? ''), lib, name).replace(/\\/g, '/');
+  try { onlyShapes(made.svg); } catch (error) { console.error(`${basename(src)}: ${(error as Error).message}`); process.exit(1); }
   const bad = made.issues.some((i) => i.level === 'error'), rel = relative(process.cwd(), resolve(src)).replace(/\\/g, '/');
   const split = !bad && out && jsx ? component(made, { file: basename(out, ext), from: rel.startsWith('..') || /^\w:/.test(rel) ? basename(src) : rel, ts, lib }) : null, issues = [...made.issues, ...(split?.issues ?? [])];
   console.log(`${basename(src)}: ${issues.length ? '' : 'clean'}`); say(issues);

@@ -1,8 +1,15 @@
-/** Reads a figure or a scene. Both are TypeScript, and Node runs that as it is: nothing to build or install. */
+/**
+ * Reads a figure or an illustration. Both are TypeScript, and Node runs that as it is: nothing to build or install.
+ * They are code, so each is read first (allowed.ts), and then runs in a process of its own that can do nothing but draw (box.ts).
+ */
+import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import * as nodeModule from 'node:module';
-import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { dirname, join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Drawn } from '../illustrations/scripts/check.ts';
+import { allowed, onlyShapes } from './allowed.ts';
+import { unpack } from './pack.ts';
 
 /** The types that go into a project with what is written in them, by the name they are imported under. */
 const TYPES = { 'define-figure': new URL('../examples/define-figure.ts', import.meta.url), illustration: new URL('../illustrations/templates/illustration.ts', import.meta.url), fold: new URL('../templates/fold.ts', import.meta.url) };
@@ -15,30 +22,32 @@ export function missingTypes(path: string, name: TypesName) {
   return file && !existsSync(file) ? file : null;
 }
 
-// both are in Node from 22.18 on, and its types may be older than that
-type Context = { parentURL?: string };
-type Next = (spec: string, context: Context) => unknown;
-export const newer = nodeModule as unknown as { registerHooks(hooks: { resolve(spec: string, context: Context, next: Next): unknown }): void; stripTypeScriptTypes(code: string): string };
+// it is in Node from 22.18 on, and its types may be older than that
+export const newer = nodeModule as unknown as { stripTypeScriptTypes(code: string): string };
 
-let ready = false;
-function prepare() {
-  if (ready) return;
-  ready = true;
-  // a project that doesn't say "type": "module" gets a remark about speed for every file. It is of no use here
-  const say = process.emitWarning.bind(process) as (...all: unknown[]) => void;
-  process.emitWarning = ((...all: unknown[]) => { if (!all.includes('MODULE_TYPELESS_PACKAGE_JSON') && (all[1] as { code?: string } | undefined)?.code !== 'MODULE_TYPELESS_PACKAGE_JSON') say(...all); }) as typeof process.emitWarning;
-  // imports need no extension, as in the project's own code
-  newer.registerHooks({ resolve(spec, context, next) {
-    try { return next(spec, context); } catch (error) {
-      if (!/^\.\.?\//.test(spec) || !context.parentURL) throw error;
-      for (const ext of ['.ts', '.mjs', '.js']) { const file = new URL(spec + ext, context.parentURL); if (existsSync(file)) return next(file.href, context); }
-      const name = spec.split('/').at(-1) as TypesName; if (name in TYPES) return next(TYPES[name].href, context);
-      throw error;
-    }
-  } });
+type Result = { data?: unknown; drawing?: Drawn; error?: string };
+const SKILL = fileURLToPath(new URL('..', import.meta.url)), BOX = fileURLToPath(new URL('./box.ts', import.meta.url));
+/** Runs a drawing file where it can only read itself and the skill. It gets none of the user's settings, and a minute. */
+const box = (path: string, moments?: number[]) => inBox(allowed(path), moments);
+export function inBox(files: string[], moments?: number[]): Promise<Result> {
+  const { SystemRoot } = process.env;
+  const limits = ['--permission', '--disallow-code-generation-from-strings', `--allow-fs-read=${SKILL.endsWith(sep) ? SKILL : SKILL + sep}*`, ...files.map((f) => `--allow-fs-read=${f}`)];
+  return new Promise((done, fail) => {
+    execFile(process.execPath, [...limits, BOX, JSON.stringify({ files, moments })], { env: { NODE_NO_WARNINGS: '1', ...(SystemRoot ? { SystemRoot } : {}) } as unknown as NodeJS.ProcessEnv, encoding: 'utf8', timeout: 60000, maxBuffer: 2 ** 28, windowsHide: true }, (error, stdout, stderr) => {
+      if (error?.killed) return fail(new Error('it was still not done after a minute'));
+      if (!stdout) return fail(new Error(stderr.trim().split('\n').find((l) => /Error/.test(l)) ?? 'it stopped without a word'));
+      if (stderr.trim()) console.error(stderr.trim());
+      const result = unpack<Result>(stdout); if (result.error) fail(new Error(result.error)); else done(result);
+    });
+  });
 }
-/** What a file has as its default export. */
+/** What a figure's file has as its default export: only data. */
 export async function load<T>(path: string): Promise<T> {
-  prepare();
-  return ((await import(pathToFileURL(resolve(path)).href)) as { default: T }).default;
+  const { data, drawing } = await box(path); if (drawing) throw new Error('this is an illustration: draw it with illustrations/scripts/draw.ts');
+  return data as T;
+}
+/** An illustration, checked, with the pictures of its moments and of `more`. */
+export async function loadDrawing(path: string, more?: number[]): Promise<Drawn> {
+  const { drawing } = await box(path, more); if (!drawing) throw new Error('it has no draw(t, pen). See references/pen.md');
+  Object.values(drawing.frames).forEach(onlyShapes); return drawing;
 }

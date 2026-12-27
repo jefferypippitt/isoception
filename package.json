@@ -11,7 +11,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "figures": "node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro-inside.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/iphone-18-pro-front.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/wooting-80he-plus.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/game-boy-color-opus.figure.ts && node skills/isoception/scripts/figure.ts components/isoception/lib/figures/game-boy-color-sonnet.figure.ts && node skills/isoception/scripts/fold.ts components/isoception/lib/figures/iphone-duo.fold.ts && node skills/isoception/scripts/fold.ts components/isoception/lib/figures/game-boy-advance-sp.fold.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/figures.ts && node tests/illustrations.ts && node tests/limit.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

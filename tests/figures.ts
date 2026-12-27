@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// Every example draws clean, and the mistakes agents make are caught. Run after changing anything in scripts, examples or templates.
+// Every example draws clean, and the mistakes agents make are caught. Run `bun run test` after changing anything in the skill.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { component, figure, load, type Options, preview, shared, spaceOf } from './figure.ts';
-import type { Brief, Fig, Key, Part } from './types.ts';
+import { component, figure, load, type Options, preview, shared, spaceOf } from '../skills/isoception/scripts/figure.ts';
+import type { Brief, Fig, Key, Part } from '../skills/isoception/scripts/types.ts';
 import { fileURLToPath } from 'node:url';
 let bad = 0; const ok = (c: unknown, m: string) => { if (!c) { bad++; console.log(`fail: ${m}`); } };
 // an installer reads the top of SKILL.md as YAML, where a colon and a space inside a value end it: then nobody can install the skill
-const top = readFileSync(new URL('../SKILL.md', import.meta.url), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)?.[1].split(/\r?\n/) ?? [], meta = new Map(top.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
+const top = readFileSync(new URL('../skills/isoception/SKILL.md', import.meta.url), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)?.[1].split(/\r?\n/) ?? [], meta = new Map(top.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
 ok(meta.get('name') === 'isoception' && meta.get('description'), 'SKILL.md needs a name and a description at the top');
 for (const [k, v] of meta) { ok(!/:(\s|$)|\s#/.test(v) && !/^["'&*!|>%@`#{}[\],?-]/.test(v), `SKILL.md: "${k}" has a character that breaks installing it, such as a colon`); ok(v.length <= 1024, `SKILL.md: "${k}" is longer than 1024 characters`); }
 // installers link to the skill from a project: every script has to run from there too, and with nothing to do it says how to use it
 {
-  const own = mkdtempSync(join(tmpdir(), 'iso-link-')), link = join(own, 'isoception'); symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link, 'junction');
+  const own = mkdtempSync(join(tmpdir(), 'iso-link-')), link = join(own, 'isoception'); symlinkSync(fileURLToPath(new URL('../skills/isoception', import.meta.url)), link, 'junction');
   for (const s of ['scripts/figure.ts', 'scripts/fold.ts', 'scripts/look.ts', 'illustrations/scripts/draw.ts', 'illustrations/scripts/logo.ts']) { let said = ''; try { said = execFileSync(process.execPath, [join(link, s)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { said = String((e as { stdout?: string }).stdout ?? ''); } ok(said.trim(), `${s} does nothing when the skill is a link`); }
   // only the link goes, never what it points to
   try { unlinkSync(link); } catch { rmdirSync(link); } rmdirSync(own);
 }
-const dir = new URL('../examples/', import.meta.url);
+const dir = new URL('../skills/isoception/examples/', import.meta.url);
 for (const n of readdirSync(dir).filter((q) => q.includes('.figure.'))) {
   const fig = await load<Fig>(fileURLToPath(new URL(n, dir)));
   const runs = fig.parts.some((p) => !p.inside && [p.top, p.front, p.side].some((l) => l?.some((m) => m.keys)));
@@ -119,8 +119,8 @@ const near = (a: number[], b: number[]) => a.length === 6 && a.every((n, i) => M
 ok(drawn.some((m) => near(nums(place.onTop(8)), m)), 'space: the glass is where it is drawn'); ok(drawn.some((m) => near(nums(place.onFront(148, 7)), m)), 'space: so is the port');
 const plug = place.barY(36, 4, [8, 2], [148, 160], 1); ok(/^M[\d. L-]+Z$/.test(plug.all) && /^M[\d. L-]+Z$/.test(plug.face), 'space: a plug'); ok(!/: Point|: number|type /.test(spaceOf(front, false).replace(/\/\/.*|\/\*\*.*/g, '')), 'space without types');
 // what folds: the examples are clean in every pose, and the mistakes are caught
-const { check, componentOf, preview: foldPage, svgOf, text } = await import('./fold.ts'), { cssOf, drawFold, loopOf, playAt, poseAt, turningAt, viewOf } = await import('../templates/fold.ts');
-type Fold = import('../templates/fold.ts').Fold;
+const { check, componentOf, preview: foldPage, svgOf, text } = await import('../skills/isoception/scripts/fold.ts'), { cssOf, drawFold, loopOf, playAt, poseAt, turningAt, viewOf } = await import('../skills/isoception/templates/fold.ts');
+type Fold = import('../skills/isoception/templates/fold.ts').Fold;
 for (const n of readdirSync(dir).filter((q) => q.includes('.fold.'))) {
   const f = await load<Fold>(fileURLToPath(new URL(n, dir))), issues = check(f);
   ok(!issues.length, `${n}: ${issues.map((i) => i.m).join('; ')}`); ok(foldPage(f, issues).includes('<table>'), `${n}: preview`);
@@ -159,7 +159,7 @@ ok(wrong(to(soft, { still: { ...soft.still, bevel: [9, 9] } }), /how round its e
 const calm = to(lid, { steps: [] });
 ok(!check(calm).some((i) => i.level === 'error') && loopOf(calm) === 0 && poseAt(calm, 5000).open === calm.rest, 'a static one that folds');
 // a photo is laid on the face it is of, the right way up
-const { alone, browser, cornersOf, run, SEEN, suspects, testPage } = await import('./look.ts'), cube = base({ parts: [{ id: 'a', at: [0, 0, 0], size: [40, 30, 10] }] });
+const { alone, browser, cornersOf, run, SEEN, suspects, testPage } = await import('../skills/isoception/scripts/look.ts'), cube = base({ parts: [{ id: 'a', at: [0, 0, 0], size: [40, 30, 10] }] });
 const turns = (c: number[][]) => c.reduce((s, [x, y], i) => { const [p, q] = c[(i + 1) % 4]; return s + x * q - p * y; }, 0) > 0; // clockwise on a screen: not a mirror image
 for (const face of ['top', 'front', 'side', 'a.top']) ok(turns(cornersOf(cube, face)), `${face} is mirrored`);
 for (const face of ['still.inside', 'still.end', 'still.edge', 'turning.inside', 'turning.outside', 'turning.end', 'turning.edge']) ok(turns(cornersOf(lid, face)), `${face} is mirrored`);
@@ -174,9 +174,8 @@ else {
   ok(!a && !b, 'an example flickers'); ok(!d, 'round edges flicker'); ok(pin && c === 1, 'a hinge that jumps to the front is not found');
 }
 // one folder in a project: what a page imports, and beside it what that is made from
-const { home, outOf, toLib } = await import('./home.ts'), at = 'components/isoception';
+const { home, outOf, toLib } = await import('../skills/isoception/scripts/home.ts'), at = 'components/isoception';
 ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && outOf(`${at}/lib/figures/acme.fold.ts`) === `${at}/figures/acme.tsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');
 ok(toLib(`${at}/figures/a.tsx`) === '../lib' && toLib('C:\\x\\isoception\\illustrations\\a.tsx') === '../lib' && toLib('components/figures/a.tsx') === '.' && home(fileURLToPath(dir)) === at, 'where what it shares is');
 ok(/from "\.\.\/lib\/live-figure"/.test(component(figure(base({ parts: [{ ...base().parts[0], name: 'Lid', lift: 30 }, part({ id: 'in', at: [0, 0, 0], name: 'In' })] }), { brief: { motion: 'live' } }), { file: 'x', from: 'x', lib: '../lib' }).code), 'a live component finds it');
 console.log(bad ? `${bad} failed` : 'all passed'); process.exitCode = bad ? 1 : 0;
-await import('../illustrations/scripts/test.ts');

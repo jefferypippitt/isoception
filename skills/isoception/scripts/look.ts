@@ -19,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { cssOf, drawFold, type Fold, slug, turningAt, viewOf } from '../templates/fold.ts';
 import { figure } from './figure.ts';
 import { check, svgOf, text } from './fold.ts';
+import { onlyShapes, SHUT } from './allowed.ts';
 import { started } from './home.ts';
 import { load } from './load.ts';
 import type { Fig } from './types.ts';
@@ -65,7 +66,7 @@ export function suspects(f: Fold): Pair[] {
   return out;
 }
 /** The page that tests them. */
-export const testPage = (pairs: Pair[], css: string, open: string, box: number[]) => `<!doctype html><meta charset="utf-8"><title>Flicker</title><p>Every place where it might flicker, by number, and how much changes there. ${SEEN} or more is a flicker.</p><pre id="result">working</pre><script>(${compare.toString()})(${[pairs.map(({ a, b }) => ({ a, b })), css, open, box].map((v) => JSON.stringify(v).replace(/</g, '\\u003c')).join()})</script>`;
+export const testPage = (pairs: Pair[], css: string, open: string, box: number[]) => `<!doctype html><meta charset="utf-8">${SHUT}<title>Flicker</title><p>Every place where it might flicker, by number, and how much changes there. ${SEEN} or more is a flicker.</p><pre id="result">working</pre><script>(${compare.toString()})(${[pairs.map(({ a, b }) => ({ a, b })), css, open, box].map((v) => JSON.stringify(v).replace(/</g, '\\u003c')).join()})</script>`;
 /** The start of a drawing that stands alone, at twice its size. */
 export const alone = (f: Fold) => { const { width: w, height: h } = viewOf(f); return `<svg xmlns="http://www.w3.org/2000/svg" data-figure="${slug(f.name)}" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round" stroke-linecap="round">`; };
 /** Runs in the page: draws both sides of each pair, and says which ones look different. */
@@ -130,7 +131,7 @@ function lay() {
 
 // — the pages, and the browser —
 
-const page = (title: string, body: string, css = '', script = '') => `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title><style>${css}
+const page = (title: string, body: string, css = '', script = '') => `<!doctype html><meta charset="utf-8">${SHUT}<title>${esc(title)}</title><style>${css}
 body{margin:0;font:14px/20px ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:flex;flex-wrap:wrap;width:1600px}figure{margin:0;box-sizing:border-box;padding:12px 16px;overflow:hidden;position:relative}figcaption{height:20px;color:#777;white-space:nowrap}figure>svg,figure>img{display:block;width:100%;height:calc(100% - 20px);object-fit:contain}.dark{background:#0a0a0a}.stage{position:relative;overflow:hidden}.stage>div{position:absolute;transform-origin:0 0}.stage svg{position:absolute;left:0;top:0;width:100%;height:100%}.over{background:#fff;filter:url(#ink)}</style><svg width="0" height="0" style="position:absolute"><filter id="ink" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .9 0 0 0 0 .05 0 0 0 0 .25 -1.6 -1.6 -1.6 4.2 0" result="all"/><feMorphology operator="erode" radius="0.8" result="within"/><feComposite in="all" in2="within" operator="out"/></filter></svg><main>${body}</main>${script}`;
 const cell = (w: number, h: number, caption: string, body: string, dark = false) => `<figure class="${dark ? 'dark' : 'light'}" style="width:${w}px;height:${h}px"><figcaption>${esc(caption)}</figcaption>${body}</figure>`;
 /** A piece of the drawing, larger. `box` is x, y, width and height in its own pixels. */
@@ -166,7 +167,7 @@ if (started(import.meta.url)) {
   if (files.length !== 1 || !dir) usage();
   for (const p of photos) { if (!existsSync(p.file)) usage(`there is no photo at ${p.file}`); if (!p.face !== !p.corners) usage('--face and --corners go together'); if (p.open !== undefined && !Number.isFinite(p.open)) usage('--open is a number of degrees'); }
 
-  const src = files[0], thing = await load<Fig | Fold>(src), fold = thing && 'still' in thing ? thing : undefined;
+  const src = files[0], thing = await load<Fig | Fold>(src).catch((error: Error) => { console.error(`${basename(src)}: ${error.message}`); process.exit(1); }), fold = thing && 'still' in thing ? thing : undefined;
   if (!thing || (!fold && !('parts' in thing))) usage(`${basename(src)} has no figure as its default export`);
   const wrong = fold ? check(fold).filter((i) => i.level === 'error') : figure(thing as Fig).issues.filter((i) => i.level === 'error');
   if (wrong.length) { console.log(`${basename(src)}: fix these first`); for (const i of wrong) console.log(`  error: ${i.m}`); process.exit(1); }
@@ -175,6 +176,7 @@ if (started(import.meta.url)) {
   // a second copy of a figure on one page needs ids of its own
   let copies = 0; const drawing = (open?: number, turn = 0) => { if (fold) return svgOf(fold, open ?? fold.rest, turn); const c = String.fromCharCode(97 + (copies++ % 26)); return still.svg.replace(/\biso[a-z0-9]{4,8}(?=["\s{\-).:;g[]|$)/g, (id) => id + c); };
   const still = fold ? { svg: '' } : figure(thing as Fig, { brief: { view: 'closed', labels: 'none', motion: 'none' } });
+  onlyShapes(still.svg);
   const box = fold ? [viewOf(fold).width, viewOf(fold).height] : (still.svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)?.slice(1).map(Number) ?? [600, 400]);
 
   // 1. what it looks like

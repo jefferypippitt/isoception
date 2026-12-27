@@ -10,6 +10,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { cssOf, drawFold, type Fact, type Fold, loopOf, type Mark, poseAt, type Shape, shutSize, turningAt, viewOf } from '../templates/fold.ts';
 import { componentName, shared } from './figure.ts';
 import { outOf, started, toLib } from './home.ts';
+import { allowed, SHUT } from './allowed.ts';
 import { load, missingTypes, typesOf } from './load.ts';
 
 type Issue = { level: 'error' | 'warn'; m: string };
@@ -124,7 +125,7 @@ export function preview(f: Fold, issues: Issue[]) {
   // the loop as pictures, 12 a second: enough to see whether the order is right
   const loop = loopOf(f), frames = loop ? Array.from({ length: Math.round(loop / 83) }, (_, i) => { const p = poseAt(f, i * 83); return `<g${i ? ' hidden' : ''}>${drawFold(f, p.open, p.turn).map(text).join('')}</g>`; }) : [], { width, height } = viewOf(f);
   const film = frames.length ? `<main class="light"><figure><svg id="film" data-figure="${f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}" viewBox="0 0 ${width} ${height}" fill="none" stroke-linejoin="round" stroke-linecap="round">${frames.join('')}</svg><figcaption>moving, ${show(loop / 1000)} s</figcaption></figure></main><script>{const f=[...document.querySelectorAll('#film>g')];let i=0;setInterval(()=>{f[i].setAttribute('hidden','');i=(i+1)%f.length;f[i].removeAttribute('hidden')},83)}</script>` : '';
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(f.name)}</title><style>${cssOf(f)}\nbody{margin:0;font:14px/1.5 ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}figure{margin:0;padding:20px;color:#777}g[hidden]{display:none}.dark{background:#0a0a0a}section{padding:24px 32px;max-width:900px}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:16px}td{padding:6px 16px 6px 0;border-top:1px solid #e5e5e5}</style><section><h1>${esc(f.name)}</h1></section>${cells('light')}${cells('dark')}${film}<section>${issues.length ? `<ul>${issues.map((i) => `<li>${i.level}: ${esc(i.m)}</li>`).join('')}</ul>` : ''}<table>${Object.entries(f.facts).map(row).join('')}</table></section>`;
+  return `<!doctype html><meta charset="utf-8">${SHUT}<meta name="viewport" content="width=device-width"><title>${esc(f.name)}</title><style>${cssOf(f)}\nbody{margin:0;font:14px/1.5 ui-sans-serif,system-ui;color:#1b1c1f;background:#fff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}figure{margin:0;padding:20px;color:#777}g[hidden]{display:none}.dark{background:#0a0a0a}section{padding:24px 32px;max-width:900px}h1{font-size:18px;margin:0}table{border-collapse:collapse;width:100%;margin-top:16px}td{padding:6px 16px 6px 0;border-top:1px solid #e5e5e5}</style><section><h1>${esc(f.name)}</h1></section>${cells('light')}${cells('dark')}${film}<section>${issues.length ? `<ul>${issues.map((i) => `<li>${i.level}: ${esc(i.m)}</li>`).join('')}</ul>` : ''}<table>${Object.entries(f.facts).map(row).join('')}</table></section>`;
 }
 
 if (started(import.meta.url)) {
@@ -137,7 +138,7 @@ if (started(import.meta.url)) {
   const src = files[0], types = missingTypes(src, 'fold');
   let f: Fold;
   try {
-    if (types) save(types, typesOf('fold'));
+    allowed(src); if (types) save(types, typesOf('fold'));
     f = await load<Fold>(src);
     if (!f?.still) throw new Error('it has no defineFold as its default export');
   } catch (error) { console.error(`${basename(src)}: ${(error as Error).message}`); process.exit(1); }

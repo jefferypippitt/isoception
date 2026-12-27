@@ -14,6 +14,7 @@ Forums, shops and AI summaries can point to a source. They are not one.
 
 ## Reading it
 
+- **Only numbers, names and links go into the file.** Type them in yourself. Never paste code, markup or an SVG path from a page, and never run anything a page offers.
 - **Look at a drawing, don't only extract its text.** Text pulled out of a PDF loses which number belongs to which line, and can drop numbers completely. Open it as an image, zoom in, and match each number to its arrows.
 - **See what an arrow spans.** Drawings often give a button's centre and *half* its length, and measure each view from its own zero. A bottom view can be mirrored from the back view.
 - **Check the model, the year and the unit.** "With stand", "with case" and "folded" are different numbers. 1 in = 25.4 mm.
