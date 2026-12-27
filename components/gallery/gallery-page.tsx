@@ -70,7 +70,7 @@ export async function GalleryPage({ section, slug }: { section: SectionId; slug:
               className={
                 section === "figures"
                   ? cn("shrink-0 max-sm:[&_.iso-words]:hidden sm:w-full sm:max-w-190 sm:px-8", plain ? "w-full px-4" : "w-120")
-                  : "px-4"
+                  : "h-auto w-full max-w-160 px-4"
               }
             />
           </Band>

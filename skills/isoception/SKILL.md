@@ -1,6 +1,6 @@
 ---
 name: isoception
-description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations show what a section of a web page says, from its own title and description, as a small isometric scene that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "fold", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
+description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations make what a section of a web page says visible: a picture invented for that sentence, drawn in code, that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "fold", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
 ---
 
 # isoception
@@ -25,6 +25,8 @@ Take the first word after `/isoception`, or work it out from what the user said.
 | `edit` | change a figure that exists: a part, a colour, a label, the size, what is on its screen, or how it moves (still, looping, on scroll) | `commands/edit.md` |
 | `measure` | add, remove or correct dimensions | `commands/measure.md` |
 | `refresh` | check the numbers again, or move it to a newer model | `commands/refresh.md` |
+| `restyle` | a new look for the illustrations on a page, all at once: softer, bolder, only lines, in their colour. The same as `illustrate restyle` | `illustrations/commands/restyle.md` |
+| `scroll` | an illustration that moves as the page scrolls. The same as `illustrate scroll`. For a figure of a device, `edit` | `illustrations/commands/scroll.md` |
 | `illustrate` | art for a section of a page, from its title and description: "a picture for the hero", "graphics for these features". Also any change to one | `illustrations/index.md` |
 
 With no product and no command, list these in one line each and ask what they want to draw.
@@ -41,7 +43,7 @@ components/isoception/
     figures/        acme-one.figure.ts          what each one is drawn from. One that folds is acme-one.fold.ts
     illustrations/  regions.ts
     logos/          github.ts
-    …               what they share: define-figure.ts, define-illustration.ts, live-figure.ts, touch-figure.ts, audio-figure.ts, fold.ts, fold-figure.ts
+    …               what they share: define-figure.ts, illustration.ts, illustration-view.tsx, live-figure.ts, touch-figure.ts, audio-figure.ts, fold.ts, fold-figure.ts
 ```
 
 - **A page imports from the first two folders only.** `lib/` is for drawing it again, so it stays in the project.

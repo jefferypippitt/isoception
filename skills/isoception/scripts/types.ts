@@ -1,5 +1,5 @@
-// What the two drawing engines work with. What people write is stricter: examples/define-figure.ts and
-// illustrations/examples/define-illustration.ts. The engines check that at run time, since a file can be anything.
+// What the figure engine works with. What people write is stricter: examples/define-figure.ts. The engine checks that at run
+// time, since a file can be anything.
 export type Vec = number[];
 export type Issue = { level: 'warn' | 'error'; m: string };
 /** Light and dark, or one for both. */

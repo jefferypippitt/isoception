@@ -115,175 +115,58 @@
       ]
     },
     {
-      "name": "keepsake",
+      "name": "day",
       "type": "registry:component",
-      "title": "Keepsake",
-      "description": "A desk calendar, a page for each month. Three of them come up again when they matter.",
+      "title": "Day",
+      "description": "An app, its database and its cache rise when people come, and lie down to sleep when nobody does.",
       "files": [
         {
-          "path": "components/isoception/illustrations/keepsake.tsx",
+          "path": "components/isoception/illustrations/day.tsx",
           "type": "registry:component",
-          "target": "@components/isoception/illustrations/keepsake.tsx"
+          "target": "@components/isoception/illustrations/day.tsx"
         },
         {
-          "path": "components/isoception/lib/illustrations/keepsake.ts",
+          "path": "components/isoception/lib/illustrations/day.ts",
           "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/keepsake.ts"
+          "target": "@components/isoception/lib/illustrations/day.ts"
         },
         {
-          "path": "components/isoception/lib/define-illustration.ts",
+          "path": "components/isoception/lib/illustration.ts",
           "type": "registry:file",
-          "target": "@components/isoception/lib/define-illustration.ts"
+          "target": "@components/isoception/lib/illustration.ts"
+        },
+        {
+          "path": "components/isoception/lib/illustration-view.tsx",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustration-view.tsx"
         }
       ]
     },
     {
-      "name": "quarters",
+      "name": "relief",
       "type": "registry:component",
-      "title": "Quarters",
-      "description": "Three tasks cross to three specialists, each on an island of its own, and come back as one answer.",
+      "title": "Relief",
+      "description": "A map of the world where land rises the farther it is from your app. Place the app in a region, and the land around it sinks down to meet it.",
       "files": [
         {
-          "path": "components/isoception/illustrations/quarters.tsx",
+          "path": "components/isoception/illustrations/relief.tsx",
           "type": "registry:component",
-          "target": "@components/isoception/illustrations/quarters.tsx"
+          "target": "@components/isoception/illustrations/relief.tsx"
         },
         {
-          "path": "components/isoception/lib/illustrations/quarters.ts",
+          "path": "components/isoception/lib/illustrations/relief.ts",
           "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/quarters.ts"
+          "target": "@components/isoception/lib/illustrations/relief.ts"
         },
         {
-          "path": "components/isoception/lib/logos/github.ts",
+          "path": "components/isoception/lib/illustration.ts",
           "type": "registry:file",
-          "target": "@components/isoception/lib/logos/github.ts"
+          "target": "@components/isoception/lib/illustration.ts"
         },
         {
-          "path": "components/isoception/lib/logos/notion.ts",
+          "path": "components/isoception/lib/illustration-view.tsx",
           "type": "registry:file",
-          "target": "@components/isoception/lib/logos/notion.ts"
-        },
-        {
-          "path": "components/isoception/lib/logos/figma.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/logos/figma.ts"
-        },
-        {
-          "path": "components/isoception/lib/define-illustration.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/define-illustration.ts"
-        }
-      ]
-    },
-    {
-      "name": "atlas",
-      "type": "registry:component",
-      "title": "Atlas",
-      "description": "An isometric illustration: a world map with nine regions, where your app lands on the one closest to your users.",
-      "files": [
-        {
-          "path": "components/isoception/illustrations/atlas.tsx",
-          "type": "registry:component",
-          "target": "@components/isoception/illustrations/atlas.tsx"
-        },
-        {
-          "path": "components/isoception/lib/illustrations/atlas.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/atlas.ts"
-        },
-        {
-          "path": "components/isoception/lib/define-illustration.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/define-illustration.ts"
-        }
-      ]
-    },
-    {
-      "name": "gauge",
-      "type": "registry:component",
-      "title": "Gauge",
-      "description": "Five changes on a running track, with the same tests in every lane. Only the one with no gaps crosses the line.",
-      "files": [
-        {
-          "path": "components/isoception/illustrations/gauge.tsx",
-          "type": "registry:component",
-          "target": "@components/isoception/illustrations/gauge.tsx"
-        },
-        {
-          "path": "components/isoception/lib/illustrations/gauge.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/gauge.ts"
-        },
-        {
-          "path": "components/isoception/lib/logos/openai.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/logos/openai.ts"
-        },
-        {
-          "path": "components/isoception/lib/define-illustration.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/define-illustration.ts"
-        }
-      ]
-    },
-    {
-      "name": "depot",
-      "type": "registry:component",
-      "title": "Depot",
-      "description": "Everything an app needs, a room for each: databases, storage, queues and a cache. Swap the language, and the rooms stay.",
-      "files": [
-        {
-          "path": "components/isoception/illustrations/depot.tsx",
-          "type": "registry:component",
-          "target": "@components/isoception/illustrations/depot.tsx"
-        },
-        {
-          "path": "components/isoception/lib/illustrations/depot.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/depot.ts"
-        },
-        {
-          "path": "components/isoception/lib/logos/go.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/logos/go.ts"
-        },
-        {
-          "path": "components/isoception/lib/logos/python.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/logos/python.ts"
-        },
-        {
-          "path": "components/isoception/lib/logos/ruby.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/logos/ruby.ts"
-        },
-        {
-          "path": "components/isoception/lib/define-illustration.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/define-illustration.ts"
-        }
-      ]
-    },
-    {
-      "name": "storefront",
-      "type": "registry:component",
-      "title": "Storefront",
-      "description": "A whole shop in one place. Three products are stocked, ordered from three places, paid for and driven off.",
-      "files": [
-        {
-          "path": "components/isoception/illustrations/storefront.tsx",
-          "type": "registry:component",
-          "target": "@components/isoception/illustrations/storefront.tsx"
-        },
-        {
-          "path": "components/isoception/lib/illustrations/storefront.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/storefront.ts"
-        },
-        {
-          "path": "components/isoception/lib/define-illustration.ts",
-          "type": "registry:file",
-          "target": "@components/isoception/lib/define-illustration.ts"
+          "target": "@components/isoception/lib/illustration-view.tsx"
         }
       ]
     }

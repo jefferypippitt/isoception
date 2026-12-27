@@ -33,34 +33,14 @@ export const FIGURES: Entry[] = [
 
 export const ILLUSTRATIONS: Entry[] = [
   {
-    slug: "atlas",
-    title: "Atlas",
-    blurb: "Your app lands on the region closest to your users.",
+    slug: "day",
+    title: "Day",
+    blurb: "An app, its database and its cache rise when people come, and lie down to sleep when nobody does.",
   },
   {
-    slug: "depot",
-    title: "Depot",
-    blurb: "Everything an app needs, a room for each: databases, storage, queues and a cache. Swap the language, and the rooms stay.",
-  },
-  {
-    slug: "gauge",
-    title: "Gauge",
-    blurb: "Five changes on a running track, with the same tests in every lane. Only the one with no gaps crosses the line.",
-  },
-  {
-    slug: "keepsake",
-    title: "Keepsake",
-    blurb: "A desk calendar, a page for each month. Three of them come up again when they matter.",
-  },
-  {
-    slug: "quarters",
-    title: "Quarters",
-    blurb: "Three tasks cross to three specialists, each on an island of its own, and come back as one answer.",
-  },
-  {
-    slug: "storefront",
-    title: "Storefront",
-    blurb: "A whole shop in one place. Three products are stocked, ordered from three places, paid for and driven off.",
+    slug: "relief",
+    title: "Relief",
+    blurb: "A map of the world where land rises the farther it is from your app. Place the app in a region, and the land around it sinks down to meet it.",
   },
 ];
 

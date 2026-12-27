@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { Quarters } from "@/components/isoception/illustrations/quarters";
 import { Iphone18ProInside } from "@/components/isoception/figures/iphone-18-pro-inside";
 import { Iphone18ProFrontBody, Iphone18ProFrontRoot } from "@/components/isoception/figures/iphone-18-pro-front";
 import { cellClass, Grid } from "@/components/layout/grid";
@@ -22,6 +21,14 @@ const GameBoyAdvanceSp = dynamic(
 );
 const Keyboard = dynamic(
   () => import("@/components/skills/keyboard").then((mod) => mod.Keyboard),
+  { ssr: false }
+);
+const Day = dynamic(
+  () => import("@/components/isoception/illustrations/day").then((mod) => mod.Day),
+  { ssr: false }
+);
+const Behaviors = dynamic(
+  () => import("@/components/skills/behaviors").then((mod) => mod.Behaviors),
   { ssr: false }
 );
 
@@ -44,7 +51,7 @@ const COMMANDS = [
   },
   {
     command: "edit",
-    does: "Add a cable, remove the accent, or make it static.",
+    does: "Make it static, with no accent.",
   },
   {
     command: "touch",
@@ -57,6 +64,14 @@ const COMMANDS = [
   {
     command: "illustrate",
     does: "Art for a section of your page.",
+  },
+  {
+    command: "restyle",
+    does: "A new look for all your art.",
+  },
+  {
+    command: "scroll",
+    does: "Art that moves as you scroll.",
   },
 ] as const;
 
@@ -72,14 +87,22 @@ export function Commands() {
   // it moves for as long as it is there, so it goes once it has faded out
   const [duo, setDuo] = useState(false);
   const [gameBoy, setGameBoy] = useState(false);
+  // the one illustration, as it is and in another look
+  const [day, setDay] = useState(false);
+  const [bold, setBold] = useState(false);
+  const [behaviors, setBehaviors] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const story = useRef<HTMLDivElement>(null);
 
   const exploded = command === "exploded",
     turned = command === "animate",
     edited = command === "edit",
     touched = command === "touch" || command === "audio",
     folded = command === "fold",
-    illustrated = command === "illustrate";
+    illustrated = command === "illustrate",
+    restyled = command === "restyle",
+    scrolled = command === "scroll";
+  const away = turned || edited || touched || folded || illustrated || restyled || scrolled;
   const fade = cn(
     "transition-[opacity,visibility] duration-300 motion-reduce:transition-none",
     closing && "delay-500"
@@ -91,6 +114,12 @@ export function Commands() {
     if (next === "touch" || next === "audio") setKeyboard(true);
     if (next === "fold") setDuo(true);
     if (next === "edit") setGameBoy(true);
+    if (next === "illustrate") setDay(true);
+    if (next === "restyle") setBold(true);
+    if (next === "scroll") {
+      setBehaviors(true);
+      if (!scrolled) story.current?.scrollTo({ top: 0, behavior: "instant" });
+    }
     setOpen(next === "exploded");
     // beside the commands it is already in view
     if (matchMedia("(min-width: 64rem)").matches) return;
@@ -103,7 +132,8 @@ export function Commands() {
       <Grid
         role="group"
         aria-label="Try a command"
-        className="grid-cols-6 lg:grid-cols-1 lg:border-b"
+        // the rows share the height of the drawing beside them
+        className="grid-cols-6 lg:h-[calc(100%+1px)] lg:grid-cols-1"
       >
         {COMMANDS.map(({ command: name, does }) => (
           <button
@@ -114,7 +144,7 @@ export function Commands() {
             className={cn(
               cellClass,
               typeClass("body"),
-              "flex cursor-pointer flex-col gap-0.5 text-left transition-colors duration-80 outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset aria-pressed:bg-active justify-center max-lg:col-span-2 max-lg:nth-last-[-n+2]:col-span-3 max-sm:items-center max-sm:px-1 max-sm:py-3 sm:py-3 lg:py-[clamp(3px,3svh-18.6px,6px)]"
+              "flex cursor-pointer flex-col gap-0.5 text-left transition-colors duration-80 outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset aria-pressed:bg-active justify-center max-lg:col-span-2 max-lg:nth-last-[-n+4]:col-span-3 max-sm:items-center max-sm:px-1 max-sm:py-3 sm:py-3 lg:gap-[clamp(0px,2.5svh-18px,2px)] lg:py-[clamp(3px,3svh-21px,6px)]"
             )}
           >
             <span className="font-mono text-foreground">
@@ -154,12 +184,12 @@ export function Commands() {
             }}
             // together, it has nothing to name
             part={exploded ? undefined : null}
-            aria-hidden={turned || edited || touched || folded || illustrated}
+            aria-hidden={away}
             // Every callout shows once there is room. On a phone, tapping a part names it.
             className={cn(
               "w-full sm:[&_.iso-label]:hidden max-sm:[&_.iso-words]:hidden",
               fade,
-              (turned || edited || touched || folded || illustrated) && "invisible opacity-0"
+              away && "invisible opacity-0"
             )}
           />
           {/* the same phone at the same size, so its outline lands on the other one's */}
@@ -215,16 +245,65 @@ export function Commands() {
         </div>
         <div
           role="img"
-          aria-label="An illustration: a lead agent on one island sends three tasks to specialists on islands of their own, and they come back as one answer"
+          aria-label="An illustration of one day: visitors stream in, and an app, its database and its cache rise to meet them, then lie flat and sleep when nobody comes"
           aria-hidden={!illustrated}
+          onTransitionEnd={() => !illustrated && setDay(false)}
           className={cn(
             "pointer-events-none absolute inset-0 flex items-center justify-center p-4",
             fade,
             !illustrated && "invisible opacity-0"
           )}
         >
-          {/* a new key each time, so it plays from its start */}
-          <Quarters key={String(illustrated)} className="w-full max-w-[min(42.5rem,calc((100cqh-1.5rem)*1.353))] [&>svg]:w-full" />
+          {day && <Day look="plain" className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.627))]" />}
+        </div>
+        {/* the same drawing at the same size, in the bold look */}
+        <div
+          role="img"
+          aria-label="The same illustration with thick, dark lines and a solid accent"
+          aria-hidden={!restyled}
+          onTransitionEnd={() => !restyled && setBold(false)}
+          className={cn(
+            "pointer-events-none absolute inset-0 flex items-center justify-center p-4",
+            fade,
+            !restyled && "invisible opacity-0"
+          )}
+        >
+          {bold && <Day className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.627))]" />}
+        </div>
+        {/* A page of its own: it scrolls inside the frame while the drawing stays put. */}
+        <div
+          ref={story}
+          tabIndex={0}
+          role="region"
+          aria-label="An illustration that moves as you scroll it"
+          aria-hidden={!scrolled}
+          className={cn(
+            "absolute inset-0 overflow-y-auto [scrollbar-width:thin] outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] focus-visible:ring-inset",
+            fade,
+            !scrolled && "invisible opacity-0"
+          )}
+        >
+          <div data-il-story className="relative motion-safe:h-[500cqh]">
+            <div
+              role="img"
+              aria-label="Small robots carry cams from a library to a shaft. Another robot turns it, and the switch, slider, button and menu above start to move by themselves"
+              className="sticky top-0 flex h-[100cqh] items-center justify-center p-4"
+            >
+              {behaviors && (
+                <Behaviors className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.236))]" />
+              )}
+            </div>
+            {/* it scrolls away with the first turn of the wheel */}
+            <p
+              aria-hidden
+              className={cn(
+                typeClass("body"),
+                "absolute inset-x-0 top-[calc(100cqh-2.5rem)] hidden text-center text-muted-foreground motion-safe:block"
+              )}
+            >
+              Scroll
+            </p>
+          </div>
         </div>
       </div>
     </Section>

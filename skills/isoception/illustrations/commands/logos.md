@@ -2,8 +2,8 @@
 
 For a section that names real products ("Connect GitHub, Slack and Figma"), or when they ask for logos. The script looks them up in a library of logos, which has a light and a dark version of most that need one.
 
-1. **Which ones?** Only products the copy names, or the user does. "Works with your tools" names none: ask which (`new.md`, step 3, has the question), or leave them out. A logo says the product works with them, so never add one to fill a gap.
-2. **Save them** into the project, beside the scenes:
+1. **Which ones?** Only products the copy names, or the user does. "Works with your tools" names none: ask which, or leave them out. A logo says the product works with them, so never add one to fill a gap.
+2. **Save them** into the project, beside the drawings:
 
    ```bash
    node <skill>/illustrations/scripts/logo.ts github slack figma
@@ -17,23 +17,23 @@ For a section that names real products ("Connect GitHub, Slack and Figma"), or w
    ```
 
    Never draw a logo from memory, and never trace one from a picture.
-4. **Put it on a face**, and draw as usual:
+4. **Put it in the drawing**, on the ground or on a face:
 
    ```ts
-   import github from '../logos/github';
-   // on a slab 40 by 40
-   top: [{ type: 'logo', logo: github, at: [10, 10], size: 20 }]
+   import github from "../logos/github";
+   // 20 wide and high, on top of a box that is 12 high, from its back corner
+   logo(github, [10, 10, 12], 20, "ground")
    ```
 
-   `size` is a number, or `[w, h]` for a wide one. It fits inside and keeps its shape. Lying on its side, as in a drawing that runs up and to the right? `turn: -90`.
+   On an upright face it is `"front"` or `"side"`, and it starts at the top left corner.
 
 ## So it looks right
 
 - **Leave them as they are.** Not recoloured, stretched, cropped, outlined, or fading in halves. If the file has a `rules` link, that is the owner's page on how to use it.
-- **On a plain tile, all the same size,** with room around them: a logo takes about half of its tile. `tone: 'plain'`, never `accent` or `ink`.
-- **The accent stays the site's.** Logos bring many colours, so everything else is grey but one part, such as the user's own app in the middle.
-- **Three to nine**, or the same one on each candidate when it's one model or product being compared. More is a wall of logos, not a picture.
-- **Check it on dark.** The script says which have one version. A black one disappears on a dark tile: look for a version with `--search`, or ask for a file.
+- **On a plain face, all the same size,** with room around them: a logo takes about half of its face, and the face stays white or grey.
+- **The accent stays the site's.** Logos bring many colours, so everything else is grey but one part.
+- **One to four.** More is a wall of logos, not a picture.
+- **Check it on dark.** The script says which have one version. A black one disappears on a dark face: look for a version with `--search`, or ask for a file.
 
 ## On the page itself
 

@@ -1,0 +1,23 @@
+## Use it
+
+```tsx
+import { Relief } from "@/components/isoception/illustrations/relief";
+
+<Relief className="w-full" />
+```
+
+The nine regions are examples, in the usual places for data centers. Put your own in the list at the top of `components/isoception/lib/illustrations/relief.ts`, as longitude and latitude. The list below it says where the people are and which region is close to them.
+
+It is hidden from screen readers, because the text beside it says the same thing.
+
+## What it shows
+
+The map is cut into slices. The farther a place is from your **app**, the higher its land stands. **People** far away are high up, and their requests have a long way to go. When the app is set down in the **region** beside them, the land sinks until they are level with it, and their answers come right back. Every request travels at the same speed, so the short wait is only the short distance.
+
+There are nine places it fits in, across the **US**, **Canada**, **Europe** and **Asia Pacific**. The continents without a region are drawn softer.
+
+Here is the prompt: "Run your app near the people who use it. Pick one of nine regions in the US, Canada, Europe and Asia Pacific."
+
+## How it moves
+
+It is a loop of 15 seconds, and plays while you can see it. With reduced motion set it holds still, with the app in Europe.

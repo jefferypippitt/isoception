@@ -12,7 +12,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { home } from '../../scripts/home.ts';
 import { typesOf } from '../../scripts/load.ts';
-import type { Art, Logo } from '../../scripts/types.ts';
+import type { Art, Logo } from '../templates/illustration.ts';
 
 type Attrs = [name: string, value: string][];
 /** One entry of the library. */
@@ -66,8 +66,8 @@ async function main(args: string[]) {
   // "nextjs" is "Next.js" there, which its search doesn't see. Asked for once, and only then
   let all: Promise<Found[]> | undefined; const everything = () => (all ??= get(API).then((r) => r?.json() ?? []));
   const save = (name: string, logo: Logo) => {
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), path = `${out}/${slug}.${opt.react ? 'tsx' : 'ts'}`, head = `// ${logo.title}. Belongs to its owner: use it as it is.\n`, code = head + (opt.react ? react(slug, logo) : `import type { Logo } from "../define-illustration";\n\nexport default ${JSON.stringify(logo, null, 2)} satisfies Logo;\n`);
-    const types = resolve(out, '../define-illustration.ts'); mkdirSync(resolve(out), { recursive: true }); writeFileSync(path, code); if (!opt.react && !existsSync(types)) writeFileSync(types, typesOf('define-illustration'));
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), path = `${out}/${slug}.${opt.react ? 'tsx' : 'ts'}`, head = `// ${logo.title}. Belongs to its owner: use it as it is.\n`, code = head + (opt.react ? react(slug, logo) : `import type { Logo } from "../illustration";\n\nexport default ${JSON.stringify(logo, null, 2)} satisfies Logo;\n`);
+    const types = resolve(out, '../illustration.ts'); mkdirSync(resolve(out), { recursive: true }); writeFileSync(path, code); if (!opt.react && !existsSync(types)) writeFileSync(types, typesOf('illustration'));
     const [, , w, h] = logo.light.box; console.log(`wrote ${path} (${(code.length / 1024).toFixed(1)} KB, ${(w / h).toFixed(2)} wide to 1 high, ${logo.dark ? 'light and dark' : 'one version: check it on dark'})`);
     if (code.length > 20000) console.log('  large: use it once in a scene, not in a loop');
   };

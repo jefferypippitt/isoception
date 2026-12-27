@@ -1,11 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import type { ComponentType } from "react";
-import { Atlas } from "@/components/isoception/illustrations/atlas";
-import { Depot } from "@/components/isoception/illustrations/depot";
-import { Gauge } from "@/components/isoception/illustrations/gauge";
-import { Keepsake } from "@/components/isoception/illustrations/keepsake";
-import { Quarters } from "@/components/isoception/illustrations/quarters";
-import { Storefront } from "@/components/isoception/illustrations/storefront";
+import { Day } from "@/components/isoception/illustrations/day";
+import { Relief } from "@/components/isoception/illustrations/relief";
 import { GameBoyAdvanceSp } from "@/components/isoception/figures/game-boy-advance-sp";
 import { Iphone18Pro } from "@/components/isoception/figures/iphone-18-pro";
 import { IphoneDuo } from "@/components/isoception/figures/iphone-duo";
@@ -14,12 +10,8 @@ import GameBoyAdvanceSpNotes from "@/content/figures/game-boy-advance-sp.mdx";
 import Iphone18ProNotes from "@/content/figures/iphone-18-pro.mdx";
 import IphoneDuoNotes from "@/content/figures/iphone-duo.mdx";
 import Wooting80hePlusNotes from "@/content/figures/wooting-80he-plus.mdx";
-import AtlasNotes from "@/content/illustrations/atlas.mdx";
-import DepotNotes from "@/content/illustrations/depot.mdx";
-import GaugeNotes from "@/content/illustrations/gauge.mdx";
-import KeepsakeNotes from "@/content/illustrations/keepsake.mdx";
-import QuartersNotes from "@/content/illustrations/quarters.mdx";
-import StorefrontNotes from "@/content/illustrations/storefront.mdx";
+import DayNotes from "@/content/illustrations/day.mdx";
+import ReliefNotes from "@/content/illustrations/relief.mdx";
 import type { Fact } from "@/components/isoception/lib/define-figure";
 import gameBoyAdvanceSp from "@/components/isoception/lib/figures/game-boy-advance-sp.fold";
 import iphone18Pro from "@/components/isoception/lib/figures/iphone-18-pro.figure";
@@ -71,12 +63,8 @@ export const ITEMS: Record<SectionId, Record<string, Item>> = {
     },
   },
   illustrations: {
-    atlas: { Art: Atlas, Notes: AtlasNotes, install: "atlas" },
-    depot: { Art: Depot, Notes: DepotNotes, install: "depot" },
-    gauge: { Art: Gauge, Notes: GaugeNotes, install: "gauge" },
-    keepsake: { Art: Keepsake, Notes: KeepsakeNotes, install: "keepsake" },
-    quarters: { Art: Quarters, Notes: QuartersNotes, install: "quarters" },
-    storefront: { Art: Storefront, Notes: StorefrontNotes, install: "storefront" },
+    day: { Art: Day, Notes: DayNotes, install: "day" },
+    relief: { Art: Relief, Notes: ReliefNotes, install: "relief" },
   },
 };
 

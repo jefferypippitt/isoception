@@ -18,7 +18,7 @@ const INSTALL = "npx skills add jefferypippitt/isoception";
 export default function SkillsPage() {
   return (
     <PageFade>
-      <Section className="flex flex-col items-center gap-5 py-8 text-center sm:py-12 lg:py-[clamp(2.5rem,8svh,6rem)]">
+      <Section className="flex flex-col items-center gap-5 py-8 text-center sm:py-12 lg:py-[clamp(12px,min(37.5svh-258px,20svh-118px),6rem)]">
         <h1
           className={cn(typeClass("display"), "text-balance text-foreground")}
           style={{ fontVariationSettings: fontWeights.semibold }}

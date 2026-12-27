@@ -40,6 +40,8 @@ It asks a few questions, looks up the measurements, and shows you the drawing be
 | `measure` | Adds, removes or corrects dimensions |
 | `refresh` | Checks the numbers again, or moves to a newer model |
 | `illustrate` | Makes art for a section of your page |
+| `restyle` | Gives all your illustrations a new look |
+| `scroll` | Makes an illustration that moves as you scroll |
 
 ## Use a finished drawing
 
