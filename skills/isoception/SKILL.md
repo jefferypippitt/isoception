@@ -1,6 +1,6 @@
 ---
 name: isoception
-description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations make what a section of a web page says visible: a picture invented for that sentence, drawn in code, that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "fold", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
+description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations make what a section of a web page says visible, with a picture invented for that sentence, drawn in code, that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "fold", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
 ---
 
 # isoception

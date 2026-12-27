@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Every example draws clean, and the mistakes agents make are caught. Run after changing anything in scripts, examples or templates.
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { component, figure, load, type Options, preview, shared, spaceOf } from './figure.ts';
 import type { Brief, Fig, Key, Part } from './types.ts';
 import { fileURLToPath } from 'node:url';
 let bad = 0; const ok = (c: unknown, m: string) => { if (!c) { bad++; console.log(`fail: ${m}`); } };
+// an installer reads the top of SKILL.md as YAML, where a colon and a space inside a value end it: then nobody can install the skill
+const top = readFileSync(new URL('../SKILL.md', import.meta.url), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)?.[1].split(/\r?\n/) ?? [], meta = new Map(top.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
+ok(meta.get('name') === 'isoception' && meta.get('description'), 'SKILL.md needs a name and a description at the top');
+for (const [k, v] of meta) { ok(!/:(\s|$)|\s#/.test(v) && !/^["'&*!|>%@`#{}[\],?-]/.test(v), `SKILL.md: "${k}" has a character that breaks installing it, such as a colon`); ok(v.length <= 1024, `SKILL.md: "${k}" is longer than 1024 characters`); }
 const dir = new URL('../examples/', import.meta.url);
 for (const n of readdirSync(dir).filter((q) => q.includes('.figure.'))) {
   const fig = await load<Fig>(fileURLToPath(new URL(n, dir)));
