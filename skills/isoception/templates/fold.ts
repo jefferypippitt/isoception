@@ -223,7 +223,8 @@ function rolled(f: Fold, turn: number): { move: Move; pose: (pose: Pose) => Pose
 
 // — drawing it —
 
-function painter(f: Fold, { scale, x: ox, y: oy }: View) {
+/** With `rough`, only the corners of each solid: enough to see how much room it takes, and much quicker. */
+function painter(f: Fold, { scale, x: ox, y: oy }: View, rough = false) {
   const L = f.length;
   const flat = ([x, y, z]: P3): P2 => [(x - y) * COS * scale + ox, ((x + y) / 2 - z) * scale + oy];
 
@@ -231,6 +232,7 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
   function solid(pose: Pose, shape: P2[], from: number, to: number, { face, wall, edge = LINE }: { face?: string; wall?: string; edge?: string } = {}) {
     const sign = towards(pose.w) ? 1 : -1; // which of its two flat sides you can see
     const low = shape.map(([u, v]) => flat(pose.at(u, v, from))), high = shape.map(([u, v]) => flat(pose.at(u, v, to)));
+    if (rough) return path(line([...low, ...high]), {});
     return el("g", {}, [
       ...shape.map(([u, v], i) => {
         const j = (i + 1) % shape.length, [du, dv] = [shape[j][0] - u, shape[j][1] - v], size = Math.hypot(du, dv);
@@ -250,6 +252,7 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
    * One that is cut away has an outline that is not simple: `open` draws it side by side, and leaves out the end where it is joined to another.
    */
   function loft(rings: P3[][], levels: P2[], out: P3[], axis: P3, look: { tint?: string; edge?: string; face?: string; open?: "low" | "high" } = {}) {
+    if (rough) return path(line(rings.flat().map(flat)), {});
     const { tint, edge = LINE, face = "var(--_line)", open } = look, n = out.length, sums = (p: P3) => p[0] + p[1] + p[2];
     const paint = (normal: P3) => (tint ? `color-mix(in srgb,${tint} 45%,${shade(normal)})` : shade(normal));
     const normal = (k: number, i: number): P3 | undefined => {
@@ -283,7 +286,7 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
 
   /** Marks, drawn flat in mm on a face. Neighbours that look the same are one path. */
   function marks(list: Mark[] | undefined, at: (a: number, b: number) => P3) {
-    if (!list?.length) return;
+    if (!list?.length || rough) return;
     const [o, p, q] = [flat(at(0, 0)), flat(at(1, 0)), flat(at(0, 1))], runs: { look: string; attrs: Shape["attrs"]; d: string }[] = [];
     for (const m of list) {
       const color = `var(--_${m.color === "dark" ? "eye" : (m.color ?? "edge")})`;
@@ -426,11 +429,12 @@ function painter(f: Fold, { scale, x: ox, y: oy }: View) {
     return parts.length ? el("g", { "data-part": "hinge" }, parts) : undefined;
   }
 
+  let lying: Shape | undefined; // the still half, which looks the same however far the other one is open
   /** The whole device, furthest away first. */
   return (angle: number, turn = 0): Shape[] => {
     const open = Math.min(Math.max(angle, 0), f.limit ?? 180), shut = open < 1, roll = rolled(f, shut ? turn : 0);
     const [lower, upper] = [roll.pose(LYING), roll.pose(turningAt(f, open))];
-    const still = half(f.still, lower, "still"), turning = half(f.turning, upper, "turning"), pin = f.hinge.pivot ? barrel(lower, upper) : hinge(open, roll.move);
+    const still = shut && turn ? half(f.still, lower, "still") : (lying ??= half(f.still, lower, "still")), turning = half(f.turning, upper, "turning"), pin = f.hinge.pivot ? barrel(lower, upper) : hinge(open, roll.move);
     const joint = f.screen && !shut ? bend(upper, open) : undefined;
     let order: (Shape | undefined)[];
     if (f.hinge.pivot) {
@@ -451,7 +455,7 @@ const measured = new WeakMap<Fold, View>();
 export function viewOf(f: Fold): View {
   const known = measured.get(f);
   if (known) return known;
-  const paint = painter(f, { scale: 1, x: 0, y: 0, width: 0, height: 0 }), box = [Infinity, Infinity, -Infinity, -Infinity];
+  const paint = painter(f, { scale: 1, x: 0, y: 0, width: 0, height: 0 }, true), box = [Infinity, Infinity, -Infinity, -Infinity];
   const take = (shapes: Shape[]) => {
     for (const { tag, attrs, children } of shapes) {
       if (tag === "path") (String(attrs.d).match(/-?[\d.]+/g) ?? []).map(Number).forEach((n, i) => { box[i % 2] = Math.min(box[i % 2], n); box[2 + (i % 2)] = Math.max(box[2 + (i % 2)], n); });

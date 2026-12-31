@@ -1,6 +1,6 @@
 ---
 name: isoception
-description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations make what a section of a web page says visible, with a picture invented for that sentence, drawn in code, that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "fold", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
+description: Draw isometric art in code, as animated SVG or typed React components. Figures are exact drawings of real products and devices, such as phones, laptops, keyboards, circuit boards, cameras and appliances - researched live on the web, drawn to scale, with every number traced to its source. Illustrations make what a section of a web page says visible, with a picture invented for that sentence, drawn in code, that moves. Use when the user wants an isometric, exploded, plain, technical or dimensioned drawing of a physical product, wants art for a hero, feature, bento or landing page section, wants to change something made here ("exploded", "plain", "animate", "fold", "curve", "touch", "audio", "edit", "measure", "refresh", "illustrate"), or types /isoception.
 ---
 
 # isoception
@@ -20,6 +20,7 @@ Take the first word after `/isoception`, or work it out from what the user said.
 | `plain` | the device alone, with no callouts | `commands/plain.md` |
 | `animate` | add something that moves to a still figure, such as a live weather widget on the screen, or a charger that plugs in | `commands/animate.md` |
 | `fold` | it has a hinge, and should open and shut: a folding phone, a flip phone, a laptop | `commands/fold.md` |
+| `curve` | it isn't made of boxes: round, soft, hollow, bent, worn, or seen from the angle in a photo. Headphones, a mug, glasses, a chair, a watch on its band | `commands/curve.md` |
 | `touch` | make it usable: keys that go down under the pointer, a knob that turns | `commands/touch.md` |
 | `audio` | give a `touch` figure sound: keys that click, a knob that ticks | `commands/audio.md` |
 | `edit` | change a figure that exists: a part, a colour, a label, the size, what is on its screen, or how it moves (still, looping, on scroll) | `commands/edit.md` |
@@ -31,6 +32,18 @@ Take the first word after `/isoception`, or work it out from what the user said.
 
 With no product and no command, list these in one line each and ask what they want to draw.
 
+## Pick how it is drawn
+
+Any product can be drawn. There are three kinds of source, and the shape of the thing decides which, whatever the command was:
+
+| the product | source | read |
+|---|---|---|
+| flat sides, with corners as round as you like: a phone, a keyboard, a router, a circuit board. Or it has to come apart on a page, loop, scroll, or show something on its screen | `.figure.ts` | `references/figure.md` |
+| the same, and it opens and shuts | `.fold.ts` | `commands/fold.md` |
+| anything else, and anything seen from the angle in a photo | `.curve.ts` | `commands/curve.md` |
+
+If you would have to simplify its shape to draw it with boxes, it is a `.curve.ts`. If two of these fit, ask which matters more to them, and say what each one can't do.
+
 ## Where files go
 
 Everything goes in one folder, `isoception`, where the project keeps its components: `components/isoception/`, or `src/components/isoception/`. These files write the first; put `src/` before it in a project that has it.
@@ -40,10 +53,10 @@ components/isoception/
   figures/          acme-one.tsx                what a page imports
   illustrations/    regions.tsx                 the same, for a section
   lib/
-    figures/        acme-one.figure.ts          what each one is drawn from. One that folds is acme-one.fold.ts
+    figures/        acme-one.figure.ts          what each one is drawn from. One that folds is acme-one.fold.ts, and one with curves acme-one.curve.ts
     illustrations/  regions.ts
     logos/          github.ts
-    …               what they share: define-figure.ts, illustration.ts, illustration-view.tsx, live-figure.ts, touch-figure.ts, audio-figure.ts, fold.ts, fold-figure.ts
+    …               what they share: define-figure.ts, illustration.ts, illustration-view.tsx, live-figure.ts, touch-figure.ts, audio-figure.ts, fold.ts, fold-figure.ts, curve.ts
 ```
 
 - **A page imports from the first two folders only.** `lib/` is for drawing it again, so it stays in the project.

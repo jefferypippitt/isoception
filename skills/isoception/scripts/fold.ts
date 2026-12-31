@@ -109,12 +109,15 @@ export function check(f: Fold): Issue[] {
   return issues;
 }
 
-/** The component: the shared one, given this device. */
+/**
+ * The component: the shared one, given this device. "use client" keeps the device's file in the browser. Without it a
+ * server sends the whole device again with every visit, and the browser measures it from the start each time.
+ */
 export function componentOf(file: string, { ts = true, lib = '.', from = './x.fold' } = {}) {
   const name = componentName(file);
   return ts
-    ? `// Written by the isoception skill from ${basename(from)}. Change that, then run fold.ts again.\nimport { FoldFigure, type FoldFigureProps } from "${lib}/fold-figure";\nimport figure from "${from}";\n\nexport const ${name} = (props: FoldFigureProps) => <FoldFigure figure={figure} {...props} />;\n`
-    : `// Written by the isoception skill from ${basename(from)}. Change that, then run fold.ts again.\nimport { FoldFigure } from "${lib}/fold-figure";\nimport figure from "${from}";\n\nexport const ${name} = (props) => <FoldFigure figure={figure} {...props} />;\n`;
+    ? `// Written by the isoception skill from ${basename(from)}. Change that, then run fold.ts again.\n"use client";\n\nimport { FoldFigure, type FoldFigureProps } from "${lib}/fold-figure";\nimport figure from "${from}";\n\nexport const ${name} = (props: FoldFigureProps) => <FoldFigure figure={figure} {...props} />;\n`
+    : `// Written by the isoception skill from ${basename(from)}. Change that, then run fold.ts again.\n"use client";\n\nimport { FoldFigure } from "${lib}/fold-figure";\nimport figure from "${from}";\n\nexport const ${name} = (props) => <FoldFigure figure={figure} {...props} />;\n`;
 }
 
 export function preview(f: Fold, issues: Issue[]) {

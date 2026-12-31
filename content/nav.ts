@@ -29,6 +29,11 @@ export const FIGURES: Entry[] = [
     title: "Wooting 80HE+",
     blurb: "Run the pointer over the keys, and turn the knob to change the lights.",
   },
+  {
+    slug: "apple-watch-series-12",
+    title: "Apple Watch Series 12",
+    blurb: "On a sport band. Point at the crown or the side button, and it goes in.",
+  },
 ];
 
 export const ILLUSTRATIONS: Entry[] = [

@@ -22,6 +22,7 @@ Run it with no options to see them all. **Open every picture it names:**
 - one thing is off and the rest fits: that part is wrong. Correct the part, and its fact
 - something in the photo has no red line: you forgot it
 - what stands out from the face, such as a button, leans a little: that is fine
+- one with curves (`.curve.ts`) has perspective, and its face is a part: `commands/curve.md` says which corners to give. If it drifts more and more to one side, the angle is off
 
 Lay a photo on each face that has something on it. Without a good photo of one, compare by eye, and say so at the end. It needs Chrome, Edge or Chromium, and opens no window. If it finds none, it says which pages to open.
 

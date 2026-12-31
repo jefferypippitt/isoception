@@ -36,7 +36,7 @@ export async function GalleryPage({ section, slug }: { section: SectionId; slug:
   const at = entries.findIndex((entry) => entry.slug === slug);
   if (at < 0) notFound();
   const { title, blurb } = entries[at];
-  const { Art, Notes, install, facts, plain } = ITEMS[section][slug];
+  const { Art, Notes, install, facts } = ITEMS[section][slug];
 
   const headings = [
     { id: "preview", label: "Preview" },
@@ -65,14 +65,16 @@ export async function GalleryPage({ section, slug }: { section: SectionId; slug:
             </div>
             <Pager section={section} previous={entries[at - 1]} next={entries[at + 1]} />
           </Band>
-          <Band flush id="preview" className="flex scroll-mt-14 justify-center overflow-clip py-10">
-            <Art
-              className={
-                section === "figures"
-                  ? cn("shrink-0 max-sm:[&_.iso-words]:hidden sm:w-full sm:max-w-190 sm:px-8", plain ? "w-full px-4" : "w-120")
-                  : "h-auto w-full max-w-160 px-4"
-              }
-            />
+          <Band flush id="preview" className={cn("flex scroll-mt-14 justify-center overflow-clip py-10", section === "figures" && "px-4")}>
+            {section === "figures" ? (
+              // One stage for every figure, so the box never changes size. Each drawing is as large as fits in it: a wide
+              // one fills its width and a tall one its height, which keeps a watch and a keyboard about as big to the eye.
+              <div className="aspect-4/3 w-full max-w-xl sm:aspect-14/9">
+                <Art className="size-full max-sm:[&_.iso-words]:hidden" />
+              </div>
+            ) : (
+              <Art className="h-auto w-full max-w-160 px-4" />
+            )}
           </Band>
           {install && (
             <Band id="install" className="scroll-mt-14 py-6 sm:py-6">

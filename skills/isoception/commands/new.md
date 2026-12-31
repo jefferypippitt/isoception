@@ -2,7 +2,7 @@
 
 Four steps: a quick look, the questions, the research, the drawing. Ask once, not all the way through.
 
-If the product folds, read `commands/fold.md` now: it changes what to ask and how to draw it.
+First pick how it is drawn: `SKILL.md`, "Pick how it is drawn". If it folds, read `commands/fold.md` now. If it isn't made of boxes, or they want the angle in a photo, read `commands/curve.md`. Each changes what to ask and how to draw it, and has its own examples.
 
 ## 1. A quick look, before asking anything
 

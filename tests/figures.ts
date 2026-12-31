@@ -15,7 +15,7 @@ for (const [k, v] of meta) { ok(!/:(\s|$)|\s#/.test(v) && !/^["'&*!|>%@`#{}[\],?
 // installers link to the skill from a project: every script has to run from there too, and with nothing to do it says how to use it
 {
   const own = mkdtempSync(join(tmpdir(), 'iso-link-')), link = join(own, 'isoception'); symlinkSync(fileURLToPath(new URL('../skills/isoception', import.meta.url)), link, 'junction');
-  for (const s of ['scripts/figure.ts', 'scripts/fold.ts', 'scripts/look.ts', 'illustrations/scripts/draw.ts', 'illustrations/scripts/logo.ts']) { let said = ''; try { said = execFileSync(process.execPath, [join(link, s)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { said = String((e as { stdout?: string }).stdout ?? ''); } ok(said.trim(), `${s} does nothing when the skill is a link`); }
+  for (const s of ['scripts/figure.ts', 'scripts/fold.ts', 'scripts/curve.ts', 'scripts/look.ts', 'illustrations/scripts/draw.ts', 'illustrations/scripts/logo.ts']) { let said = ''; try { said = execFileSync(process.execPath, [join(link, s)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { said = String((e as { stdout?: string }).stdout ?? ''); } ok(said.trim(), `${s} does nothing when the skill is a link`); }
   // only the link goes, never what it points to
   try { unlinkSync(link); } catch { rmdirSync(link); } rmdirSync(own);
 }
@@ -143,6 +143,7 @@ ok(wrong(to(flip, { still: { ...flip.still, inside: [{ type: 'rect', at: [0, 3],
 ok(wrong(to(flip, { still: { ...flip.still, edge: [{ type: 'dot', at: [80, 3], r: 1 }] } }), /runs off its face/), 'a mark off its face');
 ok(wrong(to(lid, { hinge: { ...lid.hinge, pivot: [30, 13.6], barrel: undefined } }), /goes .* mm into the other half/), 'a lid that goes into the base');
 ok(/from "\.\.\/lib\/fold-figure"/.test(componentOf('acme', { lib: '../lib', from: '../lib/figures/acme.fold' })) && shared('foldFigure', true).includes('from "./fold"') && !/: Fold\b|as const|type Fold/.test(shared('foldFigure', false).replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')), 'a component that folds finds what it needs');
+for (const ts of [true, false]) ok(/^\/\/.*\n"use client";\n/.test(componentOf('acme', { ts })), 'a component that folds stays in the browser, so a visit does not measure it again');
 // nothing pops from behind to in front: a lid and its hinge swap places only when the face between them is edge on
 const layers = (f: Fold, a: number) => [...svgOf(f, a).matchAll(/data-part="(still|turning|hinge)"/g)].map((m) => m[1]).join();
 for (let a = 1; a <= lid.limit!; a++) if (Math.abs(a - 135) > 1) ok(layers(lid, a) === layers(lid, a - 1), `the lid and its hinge swap places at ${a} degrees`);
@@ -175,7 +176,7 @@ else {
 }
 // one folder in a project: what a page imports, and beside it what that is made from
 const { home, outOf, toLib } = await import('../skills/isoception/scripts/home.ts'), at = 'components/isoception';
-ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && outOf(`${at}/lib/figures/acme.fold.ts`) === `${at}/figures/acme.tsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');
+ok(outOf(`src/${at}/lib/figures/acme.figure.ts`) === `src/${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.figure.mjs`) === `${at}/figures/acme.jsx` && outOf(`${at}/lib/figures/acme.fold.ts`) === `${at}/figures/acme.tsx` && outOf(`${at}/lib/figures/acme.curve.ts`) === `${at}/figures/acme.tsx` && !outOf('figures/acme.figure.ts'), 'where a component goes');
 ok(toLib(`${at}/figures/a.tsx`) === '../lib' && toLib('C:\\x\\isoception\\illustrations\\a.tsx') === '../lib' && toLib('components/figures/a.tsx') === '.' && home(fileURLToPath(dir)) === at, 'where what it shares is');
 ok(/from "\.\.\/lib\/live-figure"/.test(component(figure(base({ parts: [{ ...base().parts[0], name: 'Lid', lift: 30 }, part({ id: 'in', at: [0, 0, 0], name: 'In' })] }), { brief: { motion: 'live' } }), { file: 'x', from: 'x', lib: '../lib' }).code), 'a live component finds it');
 console.log(bad ? `${bad} failed` : 'all passed'); process.exitCode = bad ? 1 : 0;

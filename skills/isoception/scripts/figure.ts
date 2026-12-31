@@ -236,7 +236,7 @@ if (started(import.meta.url)) {
   let fig: Fig;
   try {
     allowed(src); if (types) save(types, typesOf('define-figure'));
-    fig = await load<Fig>(src); if (!fig?.parts) throw new Error(/\.fold\./.test(src) ? 'this one folds: draw it with fold.ts' : 'it has no figure as its default export');
+    fig = await load<Fig>(src); if (!fig?.parts) throw new Error(/\.fold\./.test(src) ? 'this one folds: draw it with fold.ts' : /\.curve\./.test(src) ? 'this one has curves: draw it with curve.ts' : 'it has no figure as its default export');
   } catch (error) { console.error(`${basename(src)}: ${(error as Error).message}`); process.exit(1); }
   // the file may name its component, but not send it out of the project
   if (!opt.out && fig.out && /^(\.\.|[\\/]|\w:)/.test(relative(process.cwd(), resolve(fig.out)))) { console.error(`${basename(src)}: "out" is outside of this project: ${fig.out}`); process.exit(1); }
