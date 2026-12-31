@@ -1,0 +1,51 @@
+## Use it
+
+```tsx
+import { AppleWatchSeries12 } from "@/components/isoception/figures/apple-watch-series-12";
+
+<AppleWatchSeries12 className="w-full max-w-sm" />
+```
+
+Point at the Digital Crown or the side button, and it goes in.
+
+You can also put it together from its parts, and change just one of them:
+
+```tsx
+<AppleWatchSeries12Root className="w-full max-w-sm">
+  <AppleWatchSeries12Band />
+  <AppleWatchSeries12Case />
+  <AppleWatchSeries12Glass />
+  <AppleWatchSeries12DigitalCrown className="[--iso-accent:deeppink]" />
+  <AppleWatchSeries12SideButton />
+</AppleWatchSeries12Root>
+```
+
+Keep the parts in this order, since each one is drawn over the last. For the watch without its band, leave out `AppleWatchSeries12Band`. To change the color of the band, set `--iso-band`, `--iso-band-in` and `--iso-band-rim` on it.
+
+The figure takes your accent from `--iso-accent` and follows light and dark. It is markup and CSS alone, with no extra packages.
+
+## Measurements
+
+<Measurements />
+
+## How it was drawn
+
+This is the 42 mm watch in aluminum or titanium. The ceramic one is slightly larger. It stands up, turned so that you see the glass and the crown side, on a closed sport band.
+
+The other figures are isometric. This one isn't: it is seen from straight ahead with a little perspective, because a closed band reads best that way. So it can't be measured off the page.
+
+The sizes and places of the case, the crown and its 30 ridges, the microphone and the side button come from Apple's dimensional drawing. The angle and the band were set by eye against a product photo, and the drawing was then laid over that photo to check it.
+
+It is drawn with the skill's `curve` command, from `apple-watch-series-12.curve.ts`.
+
+## What is estimated
+
+- **The band.** No official size was found. Its width, its thickness, the size of the loop, the pin and the holes were all judged from a photo.
+- **The rounded edges and corners.** They follow the curves of the 46 mm case, fitted to the size of this one.
+- **The side button and the crown going in.** Apple gives no number, so 0.3 mm was chosen by eye. The real button is nearly flush. This one stands 0.3 mm out, so that it can be pressed.
+
+## What is left out
+
+The screen is off, with nothing on it. The sensors, the speaker and the band release buttons are on the back and the left side, which can't be seen from here.
+
+The real crown also turns. This one only goes in.

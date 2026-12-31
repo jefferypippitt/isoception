@@ -12,7 +12,7 @@ import { allowed, onlyShapes } from './allowed.ts';
 import { unpack } from './pack.ts';
 
 /** The types that go into a project with what is written in them, by the name they are imported under. */
-const TYPES = { 'define-figure': new URL('../examples/define-figure.ts', import.meta.url), illustration: new URL('../illustrations/templates/illustration.ts', import.meta.url), fold: new URL('../templates/fold.ts', import.meta.url) };
+const TYPES = { 'define-figure': new URL('../examples/define-figure.ts', import.meta.url), illustration: new URL('../illustrations/templates/illustration.ts', import.meta.url), fold: new URL('../templates/fold.ts', import.meta.url), curve: new URL('../templates/curve.ts', import.meta.url) };
 export type TypesName = keyof typeof TYPES;
 export const typesOf = (name: TypesName) => readFileSync(TYPES[name], 'utf8').replace(/\r/g, '');
 /** Where a file imports its types from, if that isn't there yet. */

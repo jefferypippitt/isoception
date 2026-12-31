@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, extname, resolve } from 'node:path';
 
-const HELPERS: Record<string, URL> = { 'define-figure': new URL('../examples/define-figure.ts', import.meta.url), illustration: new URL('../illustrations/templates/illustration.ts', import.meta.url), fold: new URL('../templates/fold.ts', import.meta.url) };
+const HELPERS: Record<string, URL> = { 'define-figure': new URL('../examples/define-figure.ts', import.meta.url), illustration: new URL('../illustrations/templates/illustration.ts', import.meta.url), fold: new URL('../templates/fold.ts', import.meta.url), curve: new URL('../templates/curve.ts', import.meta.url) };
 /** `window` and `top` are also words for things in a drawing, so those count only where they are used as the browser's. */
 const used = (word: string) => new RegExp(`\\b${word}\\s*(?:\\?\\.|\\.(?=[\\w$])|\\[)|(?:=|=>|\\()\\s*${word}\\s*[;,)]`);
 const NEVER: [what: string, found: RegExp][] = [

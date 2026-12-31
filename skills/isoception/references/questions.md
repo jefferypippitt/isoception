@@ -20,6 +20,7 @@ What the answers mean:
 - **Part names** → `labels: 'parts'`, except with `live`, where they appear as you point, so `none`.
 - **No words** → read `commands/plain.md`.
 - **Opens and shuts** → read `commands/fold.md`. It has no words, so say that in the option, and leave out question 3. If they want both words and a fold, draw it still, half open, or ask which matters more.
+- **Any words, for a `.curve.ts`** → its own `labels`: sizes, names or both.
 - **Hero** → 760 wide, moves, few words. **Card** → `frame: [460, 340]`, moves, one or two labels. **Docs** → still, both kinds of label. **File** → `.svg`.
 
 A second round, only if it's needed:

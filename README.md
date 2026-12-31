@@ -34,6 +34,7 @@ It asks a few questions, looks up the measurements, and shows you the drawing be
 | `plain` | Shows the device with no callouts |
 | `animate` | Adds something that moves, such as a widget on the screen |
 | `fold` | Opens and shuts anything with a hinge |
+| `curve` | Draws anything that isn't a box, such as headphones, a mug or a watch on its band, from any angle |
 | `touch` | Lets people press the keys and turn the knob |
 | `audio` | Gives the keys and the knob sound |
 | `edit` | Changes a figure: its parts, its accent, or how it moves |

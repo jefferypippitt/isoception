@@ -115,6 +115,29 @@
       ]
     },
     {
+      "name": "apple-watch-series-12",
+      "type": "registry:component",
+      "title": "Apple Watch Series 12",
+      "description": "The 42 mm Apple Watch Series 12 standing up, with a closed sport band. Its Digital Crown and side button go in under the pointer.",
+      "files": [
+        {
+          "path": "components/isoception/figures/apple-watch-series-12.tsx",
+          "type": "registry:component",
+          "target": "@components/isoception/figures/apple-watch-series-12.tsx"
+        },
+        {
+          "path": "components/isoception/lib/figures/apple-watch-series-12.curve.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/figures/apple-watch-series-12.curve.ts"
+        },
+        {
+          "path": "components/isoception/lib/curve.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/curve.ts"
+        }
+      ]
+    },
+    {
       "name": "day",
       "type": "registry:component",
       "title": "Day",

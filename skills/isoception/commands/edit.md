@@ -2,9 +2,9 @@
 
 Change the smallest thing that does it. Everything the user didn't mention stays as it was.
 
-An illustration, whose source is not a `.figure` file, is changed by `<skill>/illustrations/index.md`.
+An illustration, whose source is not a `.figure`, `.fold` or `.curve` file, is changed by `<skill>/illustrations/index.md`.
 
-1. **Find it.** Look for `*.figure.ts` and `*.fold.ts` in the project, or follow the first line of the component, which names its source. More than one and it isn't clear which: ask. Never edit the generated component; the next render would undo it.
+1. **Find it.** Look for `*.figure.ts`, `*.fold.ts` and `*.curve.ts` in the project, or follow the first line of the component, which names its source. More than one and it isn't clear which: ask. Never edit the generated component; the next render would undo it.
 2. **Read all of it**, the brief included. It says what the user already chose.
 3. **Turn the request into a field.**
 
@@ -21,6 +21,7 @@ An illustration, whose source is not a `.figure` file, is changed by `<skill>/il
 | "make it interactive", "the keys go down on hover", "let me turn the knob" | go to `touch.md` |
 | "make the keys click", "add sound" | go to `audio.md` |
 | "make it fold", "open and close it", or any change to a `.fold.ts` | go to `fold.md` |
+| "use the angle in this photo", "add the band", or any change to a `.curve.ts` | go to `curve.md` |
 | "add a home screen", "put our app on it", "show it with a charger" | `space: true`, then a component of your own: `references/scene.md` |
 | "add a widget to the screen", "make the light blink" | go to `animate.md` |
 | "only on this page", "when I click the battery", "without the labels here" | nothing in the figure: use its parts on that page (`references/figure.md`, "The component") |
@@ -49,7 +50,7 @@ A site can set one accent for every figure, and it wins over the figure's own. L
   - **This figure:** set `accent` and `ownAccent: true`, then render.
   - **The whole site:** change the colour where it is written, light and dark. Figures follow without a new render, except any with `ownAccent: true`: name those.
 
-**No accent at all:** set `accent: ['#878b96', '#7c808b']`, the grey of the outlines, so the part it was on looks like the rest. If the site has an `--iso-accent`, that still wins: ask the same question. For this figure only, a `.figure.ts` takes `ownAccent: true`, and a `.fold.ts` has no such field, so set `style={{ '--iso-accent': 'var(--_edge)' }}` on its component where the page uses it.
+**No accent at all:** set `accent: ['#878b96', '#7c808b']`, the grey of the outlines, so the part it was on looks like the rest. If the site has an `--iso-accent`, that still wins: ask the same question. For this figure only, a `.figure.ts` takes `ownAccent: true`, and a `.fold.ts` or a `.curve.ts` has no such field, so set `style={{ '--iso-accent': 'var(--_edge)' }}` on its component where the page uses it.
 
 Given one colour, choose a lighter shade of it for dark mode and say so. Then look at a page that shows the figure, not only the preview: the preview doesn't load the site's CSS.
 

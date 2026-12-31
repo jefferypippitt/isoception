@@ -141,4 +141,4 @@ Only a `live` one, and a `touch` one with a knob, run in the browser and need pa
 - **One accent**, on what the brief is about.
 - **A plain screen.** Its edge and its cutout, and nothing on it, unless they ask. Then read `references/scene.md`. A blank screen isn't a blank face.
 
-Curves that bend two ways (an earbud, a mouse) can't be drawn exactly with these parts. Say so before starting, and offer a simplified version.
+Curves that bend two ways can't be drawn exactly with these parts. For a soft body, a strap, a bent tube or something hollow, don't simplify it: use a `.curve.ts` (`commands/curve.md`).
