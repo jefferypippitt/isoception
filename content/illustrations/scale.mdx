@@ -1,0 +1,21 @@
+## Use it
+
+```tsx
+import { Scale } from "@/components/isoception/illustrations/scale";
+
+<Scale className="w-full" />
+```
+
+The fields of the board are a list in `components/isoception/lib/illustrations/scale.ts`, `LANES`, each with its name and how many pins wide it is. Who comes, where they land and when is `CROWD`, and how much each of them needs in the three fields is `NEEDS`.
+
+It is hidden from screen readers, because the text beside it says the same thing.
+
+## What it shows
+
+A board of pins, like the toy on a desk, with three fields: **app**, **database** and **cache**. Nobody is there, and it is flat: that is **zero**. Somebody lands on the app, and the pins come up under them. The push runs on through the board, and the database and the cache come up as well. The tag counts to **500 ms**, and the pins take just that long. Then **traffic** comes, and everybody brings up what they need, until the whole board is a landscape. When the last one has gone, every pin sinks back.
+
+Here is the prompt: "Scale from zero to enterprise. You don't have to choose between cost-effective and production-ready. Your apps scale to zero when they're quiet and scale up the moment traffic hits. Apps, databases, and cache automatically scale with traffic, sleep when idle, and wake in a median of 500 ms."
+
+## How it moves
+
+It is a loop of 13 seconds, and it plays while you can see it. Pins that just came up are in the accent color and cool down to grey. Asleep, a slow breath runs through the flat board. With reduced motion set it holds still, with everybody there.

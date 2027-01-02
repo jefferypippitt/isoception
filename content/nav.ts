@@ -38,14 +38,24 @@ export const FIGURES: Entry[] = [
 
 export const ILLUSTRATIONS: Entry[] = [
   {
-    slug: "day",
-    title: "Day",
-    blurb: "An app, its database and its cache rise when people come, and lie down to sleep when nobody does.",
+    slug: "regions",
+    title: "Regions",
+    blurb: "A database jumps across a globe of dashes, and the land lights up where it lands.",
   },
   {
-    slug: "relief",
-    title: "Relief",
-    blurb: "A map of the world where land rises the farther it is from your app. Place the app in a region, and the land around it sinks down to meet it.",
+    slug: "terminal",
+    title: "Terminal",
+    blurb: "You deploy and tail the logs. Something breaks, and an agent jumps into your terminal and fixes it.",
+  },
+  {
+    slug: "scale",
+    title: "Scale",
+    blurb: "A flat board of pins. Somebody lands on the app, and in 500 ms the pins come up under them, in the database and the cache as well.",
+  },
+  {
+    slug: "models",
+    title: "Models",
+    blurb: "You type, and the same fine lines become a picture, start to sail, come closer, speak and play music.",
   },
 ];
 

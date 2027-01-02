@@ -1,6 +1,6 @@
 # Isoception
 
-An agent skill that draws isometric art in code. It makes two things:
+An agent skill that draws products and page illustrations in code. It makes two things:
 
 - **Figures** of real devices, drawn to scale. Every size comes from a source, or is marked as an estimate.
 - **Illustrations** for the sections of a page, made from the section's own words.

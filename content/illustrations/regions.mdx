@@ -1,0 +1,21 @@
+## Use it
+
+```tsx
+import { Regions } from "@/components/isoception/illustrations/regions";
+
+<Regions className="w-full" />
+```
+
+The nine places are a list at the top of `components/isoception/lib/illustrations/regions.ts`, `STOPS`, by longitude and latitude, each with its name and where that is written. Move them to where yours are: they are spread over the earth to look good, and don't stand for real data centers.
+
+It is hidden from screen readers, because the text beside it says the same thing.
+
+## What it shows
+
+The earth, drawn in short dashes, with **nine** circles on it: the places you can choose from. A **database** jumps from one to the next, across the **US**, **Canada**, **Europe** and **Asia Pacific**. Where it lands the circle opens up, the name is written on the ground, and the land around it lights up. Those are the users it is close to now.
+
+Here is the prompt, from Laravel Cloud's own page: "Deploy close to your users. Choose from 9 regions across the US, Canada, Europe, and Asia Pacific."
+
+## How it moves
+
+It is a loop of about 15 seconds, once round the world with all nine places, and it plays while you can see it. The earth turns along with the database. Its three discs come apart in the air and clap together when they land, and the ground answers with a small wave. With reduced motion set it holds still, with the database in Europe.

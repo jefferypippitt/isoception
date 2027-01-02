@@ -138,20 +138,20 @@
       ]
     },
     {
-      "name": "day",
+      "name": "regions",
       "type": "registry:component",
-      "title": "Day",
-      "description": "An app, its database and its cache rise when people come, and lie down to sleep when nobody does.",
+      "title": "Regions",
+      "description": "A database jumps across a globe of dashes, and the land lights up where it lands.",
       "files": [
         {
-          "path": "components/isoception/illustrations/day.tsx",
+          "path": "components/isoception/illustrations/regions.tsx",
           "type": "registry:component",
-          "target": "@components/isoception/illustrations/day.tsx"
+          "target": "@components/isoception/illustrations/regions.tsx"
         },
         {
-          "path": "components/isoception/lib/illustrations/day.ts",
+          "path": "components/isoception/lib/illustrations/regions.ts",
           "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/day.ts"
+          "target": "@components/isoception/lib/illustrations/regions.ts"
         },
         {
           "path": "components/isoception/lib/illustration.ts",
@@ -166,20 +166,76 @@
       ]
     },
     {
-      "name": "relief",
+      "name": "terminal",
       "type": "registry:component",
-      "title": "Relief",
-      "description": "A map of the world where land rises the farther it is from your app. Place the app in a region, and the land around it sinks down to meet it.",
+      "title": "Terminal",
+      "description": "You deploy and tail the logs. Something breaks, and an agent jumps into your terminal and fixes it.",
       "files": [
         {
-          "path": "components/isoception/illustrations/relief.tsx",
+          "path": "components/isoception/illustrations/terminal.tsx",
           "type": "registry:component",
-          "target": "@components/isoception/illustrations/relief.tsx"
+          "target": "@components/isoception/illustrations/terminal.tsx"
         },
         {
-          "path": "components/isoception/lib/illustrations/relief.ts",
+          "path": "components/isoception/lib/illustrations/terminal.ts",
           "type": "registry:file",
-          "target": "@components/isoception/lib/illustrations/relief.ts"
+          "target": "@components/isoception/lib/illustrations/terminal.ts"
+        },
+        {
+          "path": "components/isoception/lib/illustration.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustration.ts"
+        },
+        {
+          "path": "components/isoception/lib/illustration-view.tsx",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustration-view.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scale",
+      "type": "registry:component",
+      "title": "Scale",
+      "description": "A flat board of pins. Somebody lands on the app, and in 500 ms the pins come up under them, in the database and the cache as well.",
+      "files": [
+        {
+          "path": "components/isoception/illustrations/scale.tsx",
+          "type": "registry:component",
+          "target": "@components/isoception/illustrations/scale.tsx"
+        },
+        {
+          "path": "components/isoception/lib/illustrations/scale.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustrations/scale.ts"
+        },
+        {
+          "path": "components/isoception/lib/illustration.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustration.ts"
+        },
+        {
+          "path": "components/isoception/lib/illustration-view.tsx",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustration-view.tsx"
+        }
+      ]
+    },
+    {
+      "name": "models",
+      "type": "registry:component",
+      "title": "Models",
+      "description": "You type, and the same fine lines become a picture, start to sail, come closer, speak and play music.",
+      "files": [
+        {
+          "path": "components/isoception/illustrations/models.tsx",
+          "type": "registry:component",
+          "target": "@components/isoception/illustrations/models.tsx"
+        },
+        {
+          "path": "components/isoception/lib/illustrations/models.ts",
+          "type": "registry:file",
+          "target": "@components/isoception/lib/illustrations/models.ts"
         },
         {
           "path": "components/isoception/lib/illustration.ts",

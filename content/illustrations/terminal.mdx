@@ -1,0 +1,21 @@
+## Use it
+
+```tsx
+import { Terminal } from "@/components/isoception/illustrations/terminal";
+
+<Terminal className="w-full" />
+```
+
+Everything that is typed or logged is a list at the top of `components/isoception/lib/illustrations/terminal.ts`, `LINES`, each with when it shows up and who types it. Put your own commands there: these are made up to fit the sentence, so check them against your real CLI.
+
+It is hidden from screen readers, because the text beside it says the same thing.
+
+## What it shows
+
+One **command line**, and two who type in it. You **deploy** and **tail the logs**, and a request comes back with a 500. Then the **agent** jumps in, onto the line that broke. It runs the **framework command** that was missing, deploys again and looks at the logs, and the same request comes back with a 200. You haven't touched a key. The tags on the carets say how each of you got in: you by **CLI**, the agent by **MCP**.
+
+Here is the prompt, from Laravel Cloud's own page: "Command line meets coding agent. Deploy, tail logs, run framework commands, or let an agent manage it all through the Cloud CLI and MCP server."
+
+## How it moves
+
+It is a loop of about 13 seconds, and it plays while you can see it. Each new line turns a drum by one, so what was written rolls away over the top, and the agent's landings give it a push. You type unevenly, the agent doesn't. With reduced motion set it holds still, with the agent on the line that broke.

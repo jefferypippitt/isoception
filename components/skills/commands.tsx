@@ -23,12 +23,12 @@ const Keyboard = dynamic(
   () => import("@/components/skills/keyboard").then((mod) => mod.Keyboard),
   { ssr: false }
 );
-const Day = dynamic(
-  () => import("@/components/isoception/illustrations/day").then((mod) => mod.Day),
+const Regions = dynamic(
+  () => import("@/components/isoception/illustrations/regions").then((mod) => mod.Regions),
   { ssr: false }
 );
-const Behaviors = dynamic(
-  () => import("@/components/skills/behaviors").then((mod) => mod.Behaviors),
+const Doorstep = dynamic(
+  () => import("@/components/isoception/illustrations/doorstep").then((mod) => mod.Doorstep),
   { ssr: false }
 );
 
@@ -88,9 +88,9 @@ export function Commands() {
   const [duo, setDuo] = useState(false);
   const [gameBoy, setGameBoy] = useState(false);
   // the one illustration, as it is and in another look
-  const [day, setDay] = useState(false);
-  const [bold, setBold] = useState(false);
-  const [behaviors, setBehaviors] = useState(false);
+  const [regions, setRegions] = useState(false);
+  const [tinted, setTinted] = useState(false);
+  const [doorstep, setDoorstep] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const story = useRef<HTMLDivElement>(null);
 
@@ -114,10 +114,10 @@ export function Commands() {
     if (next === "touch" || next === "audio") setKeyboard(true);
     if (next === "fold") setDuo(true);
     if (next === "edit") setGameBoy(true);
-    if (next === "illustrate") setDay(true);
-    if (next === "restyle") setBold(true);
+    if (next === "illustrate") setRegions(true);
+    if (next === "restyle") setTinted(true);
     if (next === "scroll") {
-      setBehaviors(true);
+      setDoorstep(true);
       if (!scrolled) story.current?.scrollTo({ top: 0, behavior: "instant" });
     }
     setOpen(next === "exploded");
@@ -245,30 +245,30 @@ export function Commands() {
         </div>
         <div
           role="img"
-          aria-label="An illustration of one day: visitors stream in, and an app, its database and its cache rise to meet them, then lie flat and sleep when nobody comes"
+          aria-label="An illustration of a globe drawn in dashes: a database jumps from region to region, and the land lights up where it lands"
           aria-hidden={!illustrated}
-          onTransitionEnd={() => !illustrated && setDay(false)}
+          onTransitionEnd={() => !illustrated && setRegions(false)}
           className={cn(
             "pointer-events-none absolute inset-0 flex items-center justify-center p-4",
             fade,
             !illustrated && "invisible opacity-0"
           )}
         >
-          {day && <Day look="plain" className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.627))]" />}
+          {regions && <Regions className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.041))]" />}
         </div>
-        {/* the same drawing at the same size, in the bold look */}
+        {/* the same drawing at the same size, in the accent colour */}
         <div
           role="img"
-          aria-label="The same illustration with thick, dark lines and a solid accent"
+          aria-label="The same illustration, drawn in the accent colour"
           aria-hidden={!restyled}
-          onTransitionEnd={() => !restyled && setBold(false)}
+          onTransitionEnd={() => !restyled && setTinted(false)}
           className={cn(
             "pointer-events-none absolute inset-0 flex items-center justify-center p-4",
             fade,
             !restyled && "invisible opacity-0"
           )}
         >
-          {bold && <Day className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.627))]" />}
+          {tinted && <Regions look="tint" className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.041))]" />}
         </div>
         {/* A page of its own: it scrolls inside the frame while the drawing stays put. */}
         <div
@@ -286,11 +286,11 @@ export function Commands() {
           <div data-il-story className="relative motion-safe:h-[500cqh]">
             <div
               role="img"
-              aria-label="Small robots carry cams from a library to a shaft. Another robot turns it, and the switch, slider, button and menu above start to move by themselves"
+              aria-label="An order on its way: a pointer presses buy, a mug comes off the shelf and drops into a box, and a van takes the box to the door with the same number"
               className="sticky top-0 flex h-[100cqh] items-center justify-center p-4"
             >
-              {behaviors && (
-                <Behaviors className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*1.236))]" />
+              {doorstep && (
+                <Doorstep className="w-full max-w-[min(47.5rem,calc((100cqh-1.5rem)*0.98))]" />
               )}
             </div>
             {/* it scrolls away with the first turn of the wheel */}

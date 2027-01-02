@@ -1,7 +1,9 @@
 import type { MDXComponents } from "mdx/types";
 import type { ComponentType } from "react";
-import { Day } from "@/components/isoception/illustrations/day";
-import { Relief } from "@/components/isoception/illustrations/relief";
+import { Regions } from "@/components/isoception/illustrations/regions";
+import { Terminal } from "@/components/isoception/illustrations/terminal";
+import { Models } from "@/components/isoception/illustrations/models";
+import { Scale } from "@/components/isoception/illustrations/scale";
 import { AppleWatchSeries12 } from "@/components/isoception/figures/apple-watch-series-12";
 import { GameBoyAdvanceSp } from "@/components/isoception/figures/game-boy-advance-sp";
 import { Iphone18Pro } from "@/components/isoception/figures/iphone-18-pro";
@@ -12,8 +14,10 @@ import GameBoyAdvanceSpNotes from "@/content/figures/game-boy-advance-sp.mdx";
 import Iphone18ProNotes from "@/content/figures/iphone-18-pro.mdx";
 import IphoneDuoNotes from "@/content/figures/iphone-duo.mdx";
 import Wooting80hePlusNotes from "@/content/figures/wooting-80he-plus.mdx";
-import DayNotes from "@/content/illustrations/day.mdx";
-import ReliefNotes from "@/content/illustrations/relief.mdx";
+import RegionsNotes from "@/content/illustrations/regions.mdx";
+import TerminalNotes from "@/content/illustrations/terminal.mdx";
+import ModelsNotes from "@/content/illustrations/models.mdx";
+import ScaleNotes from "@/content/illustrations/scale.mdx";
 import type { Fact } from "@/components/isoception/lib/define-figure";
 import appleWatchSeries12 from "@/components/isoception/lib/figures/apple-watch-series-12.curve";
 import gameBoyAdvanceSp from "@/components/isoception/lib/figures/game-boy-advance-sp.fold";
@@ -66,8 +70,10 @@ export const ITEMS: Record<SectionId, Record<string, Item>> = {
     },
   },
   illustrations: {
-    day: { Art: Day, Notes: DayNotes, install: "day" },
-    relief: { Art: Relief, Notes: ReliefNotes, install: "relief" },
+    regions: { Art: Regions, Notes: RegionsNotes, install: "regions" },
+    terminal: { Art: Terminal, Notes: TerminalNotes, install: "terminal" },
+    scale: { Art: Scale, Notes: ScaleNotes, install: "scale" },
+    models: { Art: Models, Notes: ModelsNotes, install: "models" },
   },
 };
 

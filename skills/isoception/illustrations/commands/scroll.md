@@ -23,4 +23,6 @@ Make it as in `new.md`, with three differences:
 
 People who ask for less motion get the still moment, and no tall section (`motion-safe:` above).
 
+The picture can go along with the reader: close to the one thing that moves, and far enough away at the end to see all of it, which is the `still`. That is the pen's `camera`, with its place and its closeness worked out from `t`, as in `examples/doorstep.ts`.
+
 Look at it in the page: slowly, in one fast throw, and backwards.

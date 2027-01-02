@@ -8,6 +8,7 @@ import * as nodeModule from 'node:module';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Drawn } from '../illustrations/scripts/check.ts';
+import type { Look } from '../illustrations/templates/illustration.ts';
 import { allowed, onlyShapes } from './allowed.ts';
 import { unpack } from './pack.ts';
 
@@ -28,12 +29,12 @@ export const newer = nodeModule as unknown as { stripTypeScriptTypes(code: strin
 type Result = { data?: unknown; drawing?: Drawn; error?: string };
 const SKILL = fileURLToPath(new URL('..', import.meta.url)), BOX = fileURLToPath(new URL('./box.ts', import.meta.url));
 /** Runs a drawing file where it can only read itself and the skill. It gets none of the user's settings, and a minute. */
-const box = (path: string, moments?: number[]) => inBox(allowed(path), moments);
-export function inBox(files: string[], moments?: number[]): Promise<Result> {
+const box = (path: string, moments?: number[], look?: Look) => inBox(allowed(path), moments, look);
+export function inBox(files: string[], moments?: number[], look?: Look): Promise<Result> {
   const { SystemRoot } = process.env;
   const limits = ['--permission', '--disallow-code-generation-from-strings', `--allow-fs-read=${SKILL.endsWith(sep) ? SKILL : SKILL + sep}*`, ...files.map((f) => `--allow-fs-read=${f}`)];
   return new Promise((done, fail) => {
-    execFile(process.execPath, [...limits, BOX, JSON.stringify({ files, moments })], { env: { NODE_NO_WARNINGS: '1', ...(SystemRoot ? { SystemRoot } : {}) } as unknown as NodeJS.ProcessEnv, encoding: 'utf8', timeout: 60000, maxBuffer: 2 ** 28, windowsHide: true }, (error, stdout, stderr) => {
+    execFile(process.execPath, [...limits, BOX, JSON.stringify({ files, moments, look })], { env: { NODE_NO_WARNINGS: '1', ...(SystemRoot ? { SystemRoot } : {}) } as unknown as NodeJS.ProcessEnv, encoding: 'utf8', timeout: 60000, maxBuffer: 2 ** 28, windowsHide: true }, (error, stdout, stderr) => {
       if (error?.killed) return fail(new Error('it was still not done after a minute'));
       if (!stdout) return fail(new Error(stderr.trim().split('\n').find((l) => /Error/.test(l)) ?? 'it stopped without a word'));
       if (stderr.trim()) console.error(stderr.trim());
@@ -46,8 +47,8 @@ export async function load<T>(path: string): Promise<T> {
   const { data, drawing } = await box(path); if (drawing) throw new Error('this is an illustration: draw it with illustrations/scripts/draw.ts');
   return data as T;
 }
-/** An illustration, checked, with the pictures of its moments and of `more`. */
-export async function loadDrawing(path: string, more?: number[]): Promise<Drawn> {
-  const { drawing } = await box(path, more); if (!drawing) throw new Error('it has no draw(t, pen). See references/pen.md');
+/** An illustration, checked, with the pictures of its moments and of `more`, in its own look or in another. */
+export async function loadDrawing(path: string, more?: number[], look?: Look): Promise<Drawn> {
+  const { drawing } = await box(path, more, look); if (!drawing) throw new Error('it has no draw(t, pen). See references/pen.md');
   Object.values(drawing.frames).forEach(onlyShapes); return drawing;
 }

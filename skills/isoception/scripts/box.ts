@@ -8,10 +8,10 @@ import { extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { helperOf } from './allowed.ts';
 import { inspect } from '../illustrations/scripts/check.ts';
-import type { Illustration } from '../illustrations/templates/illustration.ts';
+import type { Illustration, Look } from '../illustrations/templates/illustration.ts';
 import { pack } from './pack.ts';
 
-const own = process, { files, moments } = JSON.parse(own.argv[2]) as { files: string[]; moments?: number[] }, may = new Set(files.map((f) => pathToFileURL(f).href));
+const own = process, { files, moments, look } = JSON.parse(own.argv[2]) as { files: string[]; moments?: number[]; look?: Look }, may = new Set(files.map((f) => pathToFileURL(f).href));
 const send = (result: unknown) => new Promise<void>((done) => { own.stdout.write(pack(result), () => done()); });
 
 // it is in Node from 22.15 on, and its types may be older than that
@@ -34,6 +34,6 @@ Object.defineProperty(globalThis, 'console', { value: { log: say, info: say, war
 
 try {
   const it = ((await import(pathToFileURL(files[0]).href)) as { default: unknown }).default;
-  await send(typeof (it as Illustration | undefined)?.draw === 'function' ? { drawing: inspect(it as Illustration, moments) } : { data: it });
+  await send(typeof (it as Illustration | undefined)?.draw === 'function' ? { drawing: inspect(it as Illustration, moments, look) } : { data: it });
 } catch (error) { await send({ error: String((error as Error)?.message ?? error) }); }
 own.exit();
