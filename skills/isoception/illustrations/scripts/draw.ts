@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- *   node draw.ts regions.ts --look-at folder          pictures of its moments, light and dark, and live.html, where it plays. Look at them
+ *   node draw.ts regions.ts --look-at folder          pictures of its moments, light, dark and as small as on a phone, and live.html, where it plays. Look at them
  *   node draw.ts regions.ts --look-at folder --at 3.2   that moment alone, large (several: 1,3.2,7)
  *   node draw.ts regions.ts -o Regions.tsx            the React component, and the files it needs beside it
  *   node draw.ts regions.ts -o regions.svg            its still moment, as a file: for print, email or slides
- *   --look bold          painted another way: plain, outline, soft, bold or tint. "all", with --look-at, shows every one
+ *   --look bold          painted another way: drafted, plain, outline, soft, bold or tint. "all", with --look-at, shows every one
  *   --accent "#5b5bd6"   the app's accent (or "light,dark")
- * It also checks what can be counted: that every word of the copy is accounted for, that the loop closes, and what a frame costs.
+ * It also checks what can be counted: that every word of the copy is accounted for, that the loop closes, that its words can be read on a phone, and what a frame costs.
  * Whether it is any good is for you to see. Exits 1 on an error.
  */
 import { execFile } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,7 +19,7 @@ import { started, toLib } from '../../scripts/home.ts';
 import { loadDrawing, newer } from '../../scripts/load.ts';
 import { browser } from '../../scripts/look.ts';
 import { LOOKS, styles, type Illustration, type Look } from '../templates/illustration.ts';
-import { type Drawn, ID } from './check.ts';
+import { type Drawn, ID, PHONE } from './check.ts';
 
 const TEMPLATES = new URL('../templates/', import.meta.url), template = (name: string) => fileURLToPath(new URL(name, TEMPLATES));
 const esc = (s = '') => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -55,7 +55,12 @@ const copy = (d: About) => `<p>${esc(d.section.title)} <span>${esc(d.section.des
 /** The page where it plays, in light and dark, and by the scroll if that is how it moves. */
 export function live(d: About, picture: string, file: string) {
   const { code, pen, it } = script(file), one = (mode: string) => `<div class="card ${mode}"${d.motion === 'scroll' ? ' data-il-story style="height:400vh"' : ''}><div${d.motion === 'scroll' ? ' style="position:sticky;top:24px"' : ''}>${copy(d)}${svg(d, picture, `il${mode}`)}</div></div>`;
-  return `<!doctype html><meta charset="utf-8">${SHUT}<title>${esc(d.section.title)}</title><style>${PAGE}body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}</style>${one('light')}${one('dark')}<script>${code}\nfor (const s of document.querySelectorAll("svg[id]")) ${pen}.play(s.querySelector(":scope > g"), ${it}.default, s.id);</script>`;
+  return `<!doctype html><meta charset="utf-8">${SHUT}<title>${esc(d.section.title)}</title><style>${PAGE}body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}</style>${one('light')}${one('dark')}<script>${code}\nfor (const s of document.querySelectorAll("svg[id]")) ${pen}.play(s.querySelector(":scope > g"), ${d.look ? `{ ...${it}.default, look: ${JSON.stringify(d.look)} }` : `${it}.default`}, s.id);</script>`;
+}
+/** The drawings beside this one that say they are laid out the same way. They are read, not run. */
+export function alike(file: string, layout?: string) {
+  const dir = dirname(resolve(file)), plain = (s: string) => s.trim().toLowerCase();
+  return layout ? readdirSync(dir).filter((f) => f.endsWith('.ts') && f !== basename(file) && plain(readFileSync(join(dir, f), 'utf8').match(/^\s*layout:\s*["']([^"']+)["']/m)?.[1] ?? '') === plain(layout)) : [];
 }
 async function shoot(html: string, png: string, w: number, h: number) {
   const exe = browser(); if (!exe) return false;
@@ -77,8 +82,9 @@ async function main(args: string[]) {
   allowed(file); // before anything is written
   // the pen goes beside the drawings, once, and is the project's own from then on
   const wants = readFileSync(file, 'utf8').match(/from\s+["'](\.[^"']*\/illustration)["']/)?.[1], pen = wants && resolve(dirname(file), `${wants}.ts`); if (pen && !existsSync(pen)) { mkdirSync(dirname(pen), { recursive: true }); copyFileSync(template('illustration.ts'), pen); console.log(`wrote ${relative('.', pen)}`); }
-  const { about: source, issues, frames } = await loadDrawing(file, opt.at), at = (t: number) => frames[t], d: About = { ...source, ...(opt.look && !all ? { look: opt.look as Look } : {}), ...(opt.accent ? { accent: opt.accent } : {}) };
+  const { about: source, issues, frames } = await loadDrawing(file, opt.at, all ? undefined : (opt.look as Look | undefined)), at = (t: number) => frames[t], d: About = { ...source, ...(opt.accent ? { accent: opt.accent } : {}) };
   console.log(`${basename(file)}: ${issues.length ? '' : 'nothing to correct'}`); for (const i of issues) console.log(`  ${i.level}: ${i.m}`);
+  const same = alike(file, source.layout); if (same.length) console.log(`  note: ${same.join(', ')} ${same.length > 1 ? 'are' : 'is'} laid out as "${source.layout}" too. On the same page, one of them should be another`);
   if (issues.some((i) => i.level === 'error')) { process.exitCode = 1; return; }
   if (opt.out) {
     const ext = extname(opt.out), it = basename(opt.out, ext).replace(/(^|[-_ ]+)(\w)/g, (_, a, c) => c.toUpperCase()); mkdirSync(dirname(resolve(opt.out)), { recursive: true });
@@ -91,14 +97,15 @@ async function main(args: string[]) {
   }
   if (opt.dir) {
     mkdirSync(opt.dir, { recursive: true }); const dir = resolve(opt.dir), jobs: [string, Promise<boolean>][] = [], W = 1500;
-    const cell = (label: string, mode: string, x: About, t: number, i: number) => `<div class="card ${mode}"><small>${esc(label)}, ${+t.toFixed(2)} s</small>${svg(x, at(t), `il${i}`)}</div>`;
+    const cell = (label: string, mode: string, x: About, t: number, i: number, picture = at(t)) => `<div class="card ${mode}"><small>${esc(label)}, ${+t.toFixed(2)} s</small>${svg(x, picture, `il${i}`)}</div>`;
     const grid = (cells: string[], cols: number) => `<!doctype html><meta charset="utf-8">${SHUT}<style>${PAGE}body{display:grid;grid-template-columns:repeat(${cols},1fr)}.card{padding:20px}</style>${cells.join('')}`, tall = (n: number, cols: number) => Math.ceil(n / cols) * Math.ceil(((W / cols - 40) * d.height) / d.width + 58);
     const put = (png: string, html: string, h: number) => jobs.push([png, shoot(html, join(dir, png), W, h)]);
     if (opt.at) opt.at.forEach((t, i) => put(`${name}-at-${t}.png`, grid([cell('large', 'light', d, t, i)], 1), tall(1, 1)));
-    else if (all) { const looks = Object.keys(LOOKS) as Look[], cells = looks.flatMap((look, i) => [cell(look, 'light', { ...d, look }, d.still, i), cell(look, 'dark', { ...d, look }, d.still, i + 10)]); put(`${name}-looks.png`, grid(cells, 2), tall(cells.length, 2)); }
+    else if (all) { const looks = Object.keys(LOOKS) as Look[], stills = await Promise.all(looks.map(async (look) => (await loadDrawing(file, [], look)).frames[d.still])), cells = looks.flatMap((look, i) => [cell(look, 'light', { ...d, look }, d.still, i, stills[i]), cell(look, 'dark', { ...d, look }, d.still, i + 10, stills[i])]); put(`${name}-looks.png`, grid(cells, 2), tall(cells.length, 2)); }
     else {
       const list = Object.entries({ ...d.moments, still: d.still }), cells = [...list.map(([n, t], i) => cell(n, 'light', d, t, i)), ...list.map(([n, t], i) => cell(n, 'dark', d, t, i + 20))];
       put(`${name}-moments.png`, grid(cells.slice(0, list.length), 3), tall(list.length, 3)); put(`${name}-dark.png`, grid(cells.slice(list.length), 3), tall(list.length, 3)); put(`${name}-still.png`, grid([cell('still', 'light', d, d.still, 1)], 1), tall(1, 1));
+      const four = Math.ceil(list.length / 4) * Math.ceil((PHONE * d.height) / d.width + 58); put(`${name}-phone.png`, grid(list.map(([n, t], i) => cell(n, 'light', d, t, i)), 4).replace('repeat(4,1fr)', `repeat(4,${PHONE + 32}px)`).replace('.card{padding:20px}', '.card{padding:16px}'), four);
       writeFileSync(join(dir, `${name}-live.html`), live(d, at(d.still), file)); console.log(`wrote ${join(opt.dir, `${name}-live.html`)}: open it and watch it play`);
     }
     for (const [png, job] of jobs) console.log((await job) ? `wrote ${join(opt.dir, png)}` : `no picture of ${png}: no browser was found. Open the live page yourself`);
